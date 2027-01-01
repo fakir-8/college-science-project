@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CCJ Section A · Digital Gardener — Gemini Live</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    window.tailwind = window.tailwind || {};
+    window.tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            surface: '#FBF9F2',
+            olive: '#606C38',
+            forest: '#283618',
+            cream: '#FEFAE0',
+            amber: '#DDA15E',
+            terracotta: '#BC6C25',
+            sage: '#E6EBD5',
+            sand: '#EFECE2',
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="https://fakir-8.github.io/font-cdn/kalpurush.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL@24,400,0..1&display=block" rel="stylesheet" />
+  <style>
+    @font-face {
+      font-family: 'Kalpurush';
+      src:
+        url('https://fakir-8.github.io/font-cdn/kalpurush/Kalpurush.woff2') format('woff2'),
+        url('https://fakir-8.github.io/font-cdn/Kalpurush.woff2') format('woff2'),
+        url('https://fakir-8.github.io/font-cdn/kalpurush/Kalpurush.ttf') format('truetype');
+      font-weight: 400 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'BnFont';
+      src: local('Kalpurush'), url('https://fakir-8.github.io/font-cdn/kalpurush/Kalpurush.woff2') format('woff2');
+      unicode-range: U+0980-09FF, U+200C-200D, U+25CC;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'EnFont';
+      src: local('Google Sans');
+      unicode-range: U+0000-007F, U+0080-024F, U+2000-206F;
+      font-display: swap;
+    }
+
+    body {
+      font-family: 'EnFont', 'BnFont', 'Google Sans', 'Kalpurush', sans-serif;
+      background:
+        radial-gradient(circle at 72% 40%, rgba(221, 161, 94, 0.16), transparent 44%),
+        radial-gradient(circle at 72% 56%, rgba(96, 108, 56, 0.12), transparent 58%),
+        #FBF9F2;
+    }
+
+    .material-symbols-rounded {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      vertical-align: middle;
+      font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    .mic-idle { animation: breathe 4.2s ease-in-out infinite; }
+
+    .quiet-scroll::-webkit-scrollbar { width: 5px; }
+    .quiet-scroll::-webkit-scrollbar-thumb {
+      background: rgba(40, 54, 24, 0.16);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="text-forest antialiased h-screen overflow-hidden flex flex-col lg:flex-row">
+
+  <!-- Desktop Left Sidebar (Frameless MD3, wider + divider) -->
+  <aside class="hidden lg:flex w-[400px] xl:w-[440px] shrink-0 h-screen flex-col justify-between px-7 py-8 bg-sage/35 backdrop-blur-md border-r border-forest/15">
+    <div class="flex flex-col gap-6 min-h-0 flex-1">
+      <!-- Brand Typography Logo -->
+      <div class="flex flex-col gap-1.5">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-2xl bg-forest text-cream inline-flex items-center justify-center shadow-sm">
+            <span class="material-symbols-rounded text-[20px]">eco</span>
+          </span>
+          <span class="text-[11px] font-bold tracking-[0.22em] uppercase text-olive">
+            CCJ SECTION A
+          </span>
+        </div>
+        <h1 class="text-[28px] leading-[1.05] font-bold tracking-tight text-forest">
+          DIGITAL<br />GARDENER
+        </h1>
+        <p class="text-xs font-medium text-forest/65 tracking-wide">
+          Powered by Gemini 2.5 Flash
+        </p>
+      </div>
+
+      <!-- Subtle Divider -->
+      <div class="h-px w-full bg-forest/10"></div>
+
+      <!-- Voice Session Log & Watering Cards (Auto-scrolls) -->
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-bold uppercase tracking-[0.16em] text-forest/55">
+          Session Feed
+        </span>
+        <button id="clear-log-btn" type="button"
+          class="text-[11px] font-semibold text-olive hover:text-forest transition-colors cursor-pointer">
+          Clear
+        </button>
+      </div>
+
+      <div id="sidebar-log" class="quiet-scroll flex-1 overflow-y-auto pr-1 flex flex-col gap-3 scroll-smooth">
+        <!-- Demo conversation to preview real AI layout -->
+        <div class="rounded-2xl bg-surface/90 px-3.5 py-2.5 shadow-sm">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-terracotta mb-0.5">You · Voice</div>
+          <div class="text-sm font-medium text-forest leading-snug">কোন গাছগুলোর মাটি এখন শুকনো?</div>
+        </div>
+        <div class="rounded-2xl bg-forest/95 text-cream px-3.5 py-2.5 shadow-sm">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-amber mb-0.5">Gemini 2.5 Flash</div>
+          <div class="text-sm leading-snug">Monstera (32%) and Fiddle Leaf Fig (21%) are dry. Olive is healthy at 58%.</div>
+        </div>
+        <div class="rounded-2xl bg-surface/90 px-3.5 py-2.5 shadow-sm">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-terracotta mb-0.5">You · Voice</div>
+          <div class="text-sm font-medium text-forest leading-snug">Pump necessary trees</div>
+        </div>
+        <div class="rounded-2xl bg-forest/95 text-cream px-3.5 py-2.5 shadow-sm">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-amber mb-0.5">Gemini 2.5 Flash</div>
+          <div class="text-sm leading-snug">শুকনো গাছগুলোতে ১০ সেকেন্ডের পাম্প চালু করেছি।</div>
+        </div>
+        <div class="rounded-2xl bg-surface border border-terracotta/30 px-3.5 py-3 flex flex-col gap-2 shadow-sm">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-7 h-7 rounded-full bg-terracotta/15 text-terracotta inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-rounded text-[16px]">water_pump</span>
+              </span>
+              <span class="text-xs font-bold text-forest truncate">Watering · Monstera &amp; Fiddle Leaf</span>
+            </div>
+            <span class="text-xs font-bold text-olive">Done</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-sand overflow-hidden">
+            <div class="h-full w-full bg-terracotta"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pt-4 text-[11px] font-medium text-forest/50 flex items-center justify-between">
+      <span>Cantonment College Jashore</span>
+      <span class="inline-flex items-center gap-1 text-olive font-semibold">
+        <span class="w-1.5 h-1.5 rounded-full bg-olive"></span> Live
+      </span>
+    </div>
+  </aside>
+
+  <!-- Right Main Live Chat Stage (Exact same clean MD3 design) -->
+  <div class="flex-1 min-w-0 h-screen flex flex-col items-center justify-between px-5 sm:px-8 py-6 lg:py-8 select-none overflow-hidden">
+
+    <!-- Minimal Top Header: Segmented Manual / Auto Toggle + Language -->
+    <header class="w-full max-w-2xl flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="lg:hidden flex flex-col leading-none">
+          <span class="text-[10px] font-bold tracking-[0.18em] uppercase text-olive">CCJ SECTION A</span>
+          <span class="text-sm font-bold text-forest">DIGITAL GARDENER</span>
+        </div>
+
+        <div id="mode-switch" role="tablist" aria-label="Send mode"
+          class="relative inline-grid grid-cols-2 items-center p-1 rounded-full bg-sand/90 shadow-inner">
+          <span id="mode-thumb"
+            class="absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full bg-forest transition-transform duration-300 ease-[cubic-bezier(0.2,0,0,1)]"></span>
+          <button type="button" role="tab" data-mode="manual" aria-selected="false"
+            class="mode-btn relative z-10 px-5 py-2 rounded-full text-sm font-semibold text-forest/70 transition-colors cursor-pointer">
+            Manual
+          </button>
+          <button type="button" role="tab" data-mode="auto" aria-selected="true"
+            class="mode-btn relative z-10 px-5 py-2 rounded-full text-sm font-semibold text-cream transition-colors cursor-pointer">
+            Auto
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button id="lang-toggle" type="button"
+          class="px-3.5 py-2 rounded-full bg-sage/80 hover:bg-sage text-forest text-xs font-bold tracking-wide transition-colors cursor-pointer">
+          বাংলা · EN
+        </button>
+        <button id="audio-toggle" type="button" aria-pressed="true" aria-label="Toggle AI voice"
+          class="w-10 h-10 rounded-full bg-sand/90 hover:bg-sage text-forest inline-flex items-center justify-center transition-colors cursor-pointer">
+          <span class="material-symbols-rounded text-[20px]">volume_up</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Frameless Center Live Stage -->
+    <main class="w-full max-w-2xl flex-1 flex flex-col items-center justify-center gap-7 text-center">
+
+      <!-- Compact Sent Prompt Pill (only shown right after sending, cleared on next mic tap) -->
+      <div id="sent-pill" class="hidden max-w-md px-4 py-1.5 rounded-full bg-sage/90 text-forest text-sm font-medium"></div>
+
+      <!-- Center Organic Wave + Mic Core -->
+      <div class="relative w-72 h-72 sm:w-80 sm:h-80 flex items-center justify-center">
+        <canvas id="live-wave" width="640" height="640" class="w-full h-full"></canvas>
+
+        <button id="mic-btn" type="button" aria-pressed="false" aria-label="Tap to speak"
+          class="mic-idle absolute w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-forest text-cream shadow-[0_22px_50px_-12px_rgba(40,54,24,0.48)] hover:bg-olive active:scale-95 transition-all duration-300 inline-flex items-center justify-center cursor-pointer">
+          <span id="mic-icon" class="material-symbols-rounded text-[38px]">mic</span>
+        </button>
+      </div>
+
+      <!-- Ephemeral Stage Text: Live Bangla Dictation OR AI Answer -->
+      <div class="w-full max-w-xl min-h-[112px] flex flex-col items-center justify-center gap-3 px-2">
+        <p id="stage-caption" class="text-2xl sm:text-4xl font-bold leading-snug tracking-tight text-forest transition-opacity duration-200">
+          কথা বলতে মাইকে ট্যাপ করুন
+        </p>
+
+        <!-- Inline 10s Pump Strip (only when AI pumps trees) -->
+        <div id="pump-strip" class="hidden w-full max-w-sm flex-col gap-2">
+          <div class="flex items-center justify-between text-xs font-bold text-terracotta">
+            <span id="pump-label">Pumping necessary trees</span>
+            <span id="pump-countdown" class="tabular-nums">10s</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-sand overflow-hidden">
+            <div id="pump-fill" class="h-full w-0 bg-terracotta transition-all duration-1000 linear"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Manual Send Pill (only visible in Manual mode when transcript exists) -->
+      <button id="manual-send-btn" type="button"
+        class="hidden px-7 py-3 rounded-full bg-terracotta hover:bg-forest text-cream text-base font-bold shadow-lg shadow-terracotta/25 transition-all inline-flex items-center gap-2 cursor-pointer">
+        <span>পাঠান</span>
+        <span class="material-symbols-rounded text-[20px]">arrow_upward</span>
+      </button>
+    </main>
+
+    <!-- Subtle Bottom Hint -->
+    <footer class="text-xs font-medium text-forest/55 tracking-wide flex items-center gap-3">
+      <span id="state-label">Gemini 2.5 Flash Live · Ready</span>
+      <span class="lg:hidden text-olive">· Sidebar on desktop</span>
+    </footer>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('live-wave');
+    const ctx = canvas.getContext('2d');
+    const micBtn = document.getElementById('mic-btn');
+    const micIcon = document.getElementById('mic-icon');
+    const stageCaption = document.getElementById('stage-caption');
+    const sentPill = document.getElementById('sent-pill');
+    const manualSendBtn = document.getElementById('manual-send-btn');
+    const stateLabel = document.getElementById('state-label');
+    const modeThumb = document.getElementById('mode-thumb');
+    const modeBtns = document.querySelectorAll('.mode-btn');
+    const langToggle = document.getElementById('lang-toggle');
+    const audioToggle = document.getElementById('audio-toggle');
+    const pumpStrip = document.getElementById('pump-strip');
+    const pumpLabel = document.getElementById('pump-label');
+    const pumpCountdown = document.getElementById('pump-countdown');
+    const pumpFill = document.getElementById('pump-fill');
+    const sidebarLog = document.getElementById('sidebar-log');
+    const clearLogBtn = document.getElementById('clear-log-btn');
+
+    let sendMode = 'auto';
+    let phase = 'idle';
+    let lang = 'bn-BD';
+    let audioOn = true;
+    let transcript = '';
+    let energy = 0.08;
+    let targetEnergy = 0.08;
+    let recognition = null;
+    let pumpInterval = null;
+    let hasLogged = true;
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function autoScrollSidebar() {
+      requestAnimationFrame(() => {
+        sidebarLog.scrollTop = sidebarLog.scrollHeight;
+      });
+    }
+
+    function prepareSidebar() {
+      if (!hasLogged) {
+        sidebarLog.innerHTML = '';
+        hasLogged = true;
+      }
+    }
+
+    function logUserVoice(text) {
+      prepareSidebar();
+      const row = document.createElement('div');
+      row.className = 'rounded-2xl bg-surface/90 px-3.5 py-2.5 shadow-sm';
+      row.innerHTML = `
+        <div class="text-[10px] font-bold uppercase tracking-wider text-terracotta mb-0.5">You · Voice</div>
+        <div class="text-sm font-medium text-forest leading-snug">${escapeHtml(text)}</div>
+      `;
+      sidebarLog.appendChild(row);
+      autoScrollSidebar();
+    }
+
+    function logAiReply(text) {
+      prepareSidebar();
+      const row = document.createElement('div');
+      row.className = 'rounded-2xl bg-forest/95 text-cream px-3.5 py-2.5 shadow-sm';
+      row.innerHTML = `
+        <div class="text-[10px] font-bold uppercase tracking-wider text-amber mb-0.5">Gemini 2.5 Flash</div>
+        <div class="text-sm leading-snug">${escapeHtml(text)}</div>
+      `;
+      sidebarLog.appendChild(row);
+      autoScrollSidebar();
+    }
+
+    function logWateringCard(label) {
+      prepareSidebar();
+      const id = 'log-pump-' + Date.now();
+      const card = document.createElement('div');
+      card.className = 'rounded-2xl bg-surface border border-terracotta/30 px-3.5 py-3 flex flex-col gap-2 shadow-sm';
+      card.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-7 h-7 rounded-full bg-terracotta/15 text-terracotta inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-rounded text-[16px]">water_pump</span>
+            </span>
+            <span class="text-xs font-bold text-forest truncate">${escapeHtml(label)}</span>
+          </div>
+          <span id="${id}-sec" class="text-xs font-bold text-terracotta tabular-nums">10s</span>
+        </div>
+        <div class="w-full h-1.5 rounded-full bg-sand overflow-hidden">
+          <div id="${id}-bar" class="h-full w-0 bg-terracotta transition-all duration-1000 linear"></div>
+        </div>
+      `;
+      sidebarLog.appendChild(card);
+      autoScrollSidebar();
+
+      let left = 10;
+      const secEl = document.getElementById(`${id}-sec`);
+      const barEl = document.getElementById(`${id}-bar`);
+      const iv = setInterval(() => {
+        left -= 1;
+        barEl.style.width = `${((10 - left) / 10) * 100}%`;
+        if (left > 0) {
+          secEl.textContent = `${left}s`;
+        } else {
+          clearInterval(iv);
+          secEl.textContent = 'Done';
+          secEl.className = 'text-xs font-bold text-olive';
+        }
+      }, 1000);
+    }
+
+    clearLogBtn.addEventListener('click', () => {
+      sidebarLog.innerHTML = '<div class="text-xs text-forest/50 py-2">Cleared.</div>';
+      hasLogged = false;
+    });
+
+    // Mode toggle (Manual vs Auto)
+    modeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        sendMode = btn.dataset.mode;
+        const isAuto = sendMode === 'auto';
+        modeThumb.style.transform = isAuto ? 'translateX(100%)' : 'translateX(0%)';
+        modeBtns.forEach((b) => {
+          const active = b.dataset.mode === sendMode;
+          b.setAttribute('aria-selected', String(active));
+          b.className = `mode-btn relative z-10 px-5 py-2 rounded-full text-sm font-semibold transition-colors cursor-pointer ${
+            active ? 'text-cream' : 'text-forest/70'
+          }`;
+        });
+        syncManualSend();
+      });
+    });
+
+    langToggle.addEventListener('click', () => {
+      lang = lang === 'bn-BD' ? 'en-US' : 'bn-BD';
+      langToggle.textContent = lang === 'bn-BD' ? 'বাংলা · EN' : 'EN · বাংলা';
+      if (recognition) recognition.lang = lang;
+    });
+
+    audioToggle.addEventListener('click', () => {
+      audioOn = !audioOn;
+      audioToggle.setAttribute('aria-pressed', String(audioOn));
+      audioToggle.querySelector('.material-symbols-rounded').textContent = audioOn ? 'volume_up' : 'volume_off';
+      if (!audioOn) speechSynthesis.cancel();
+    });
+
+    function syncManualSend() {
+      const show = sendMode === 'manual' && phase === 'listening' && transcript.trim().length > 0;
+      manualSendBtn.classList.toggle('hidden', !show);
+      manualSendBtn.classList.toggle('inline-flex', show);
+    }
+
+    // Organic flowing wave around center mic
+    function renderWave(now) {
+      const w = canvas.width;
+      const h = canvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      ctx.clearRect(0, 0, w, h);
+
+      energy += (targetEnergy - energy) * 0.1;
+
+      const rings = [
+        { base: 146, amp: 24 * energy, color: 'rgba(96, 108, 56, 0.22)', speed: 0.0022, freq: 4 },
+        { base: 168, amp: 34 * energy, color: 'rgba(221, 161, 94, 0.28)', speed: -0.0017, freq: 5 },
+        { base: 192, amp: 28 * energy, color: phase === 'speaking' ? 'rgba(40, 54, 24, 0.20)' : 'rgba(188, 108, 37, 0.18)', speed: 0.0013, freq: 6 },
+      ];
+
+      rings.forEach((r) => {
+        ctx.beginPath();
+        const steps = 120;
+        for (let i = 0; i <= steps; i++) {
+          const angle = (i / steps) * Math.PI * 2;
+          const ripple =
+            Math.sin(angle * r.freq + now * r.speed) * r.amp +
+            Math.cos(angle * (r.freq + 2) - now * r.speed * 1.4) * (r.amp * 0.45);
+          const rad = r.base + ripple;
+          const x = cx + Math.cos(angle) * rad;
+          const y = cy + Math.sin(angle) * rad;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fillStyle = r.color;
+        ctx.fill();
+      });
+
+      requestAnimationFrame(renderWave);
+    }
+    requestAnimationFrame(renderWave);
+
+    function clearPreviousTurn() {
+      speechSynthesis.cancel();
+      if (pumpInterval) {
+        clearInterval(pumpInterval);
+        pumpInterval = null;
+      }
+      pumpStrip.classList.add('hidden');
+      pumpStrip.classList.remove('flex');
+      sentPill.classList.add('hidden');
+      sentPill.textContent = '';
+      transcript = '';
+    }
+
+    function startListening() {
+      clearPreviousTurn();
+      phase = 'listening';
+      targetEnergy = 0.85;
+      micBtn.classList.remove('mic-idle', 'bg-forest');
+      micBtn.classList.add('bg-terracotta');
+      micBtn.setAttribute('aria-pressed', 'true');
+      micIcon.textContent = 'graphic_eq';
+      stageCaption.textContent = 'শুনছি... কথা বলুন';
+      stateLabel.textContent = 'Gemini 2.5 Flash Live · Listening';
+      syncManualSend();
+
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRec) {
+        recognition = new SpeechRec();
+        recognition.lang = lang;
+        recognition.interimResults = true;
+        recognition.continuous = false;
+
+        recognition.onresult = (e) => {
+          let text = '';
+          for (let i = e.resultIndex; i < e.results.length; i++) {
+            text += e.results[i][0].transcript;
+          }
+          transcript = text.trim();
+          stageCaption.textContent = transcript || 'শুনছি...';
+          targetEnergy = 0.65 + Math.min(0.65, transcript.length * 0.015);
+          syncManualSend();
+
+          const last = e.results[e.results.length - 1];
+          if (last.isFinal && sendMode === 'auto' && transcript) {
+            sendPrompt(transcript);
+          }
+        };
+
+        recognition.onerror = () => {
+          if (!transcript) {
+            stageCaption.textContent = 'মাইক পাওয়া যায়নি — আবার ট্যাপ করুন';
+            resetToIdle();
+          }
+        };
+
+        recognition.onend = () => {
+          if (phase === 'listening') {
+            if (sendMode === 'auto' && transcript) sendPrompt(transcript);
+            else if (!transcript) resetToIdle('কথা বলতে মাইকে ট্যাপ করুন');
+          }
+        };
+
+        recognition.start();
+      } else {
+        const demo = 'শুকনো গাছে পানি দাও';
+        let idx = 0;
+        const typeTimer = setInterval(() => {
+          if (phase !== 'listening') return clearInterval(typeTimer);
+          idx += 1;
+          transcript = demo.slice(0, idx);
+          stageCaption.textContent = transcript;
+          syncManualSend();
+          if (idx >= demo.length) {
+            clearInterval(typeTimer);
+            if (sendMode === 'auto') sendPrompt(transcript);
+          }
+        }, 90);
+      }
+    }
+
+    function sendPrompt(text) {
+      if (!text.trim()) return;
+      if (recognition) {
+        try { recognition.stop(); } catch (_) {}
+      }
+      manualSendBtn.classList.add('hidden');
+      manualSendBtn.classList.remove('inline-flex');
+
+      sentPill.textContent = text;
+      sentPill.classList.remove('hidden');
+      logUserVoice(text);
+
+      phase = 'speaking';
+      targetEnergy = 0.92;
+      micBtn.classList.remove('bg-terracotta');
+      micBtn.classList.add('bg-olive');
+      micIcon.textContent = 'volume_up';
+      stateLabel.textContent = 'Gemini 2.5 Flash Live · Answering';
+
+      const lower = text.toLowerCase();
+      const wantsPump =
+        lower.includes('pump') ||
+        lower.includes('water') ||
+        lower.includes('পাম্প') ||
+        lower.includes('পানি') ||
+        lower.includes('গাছ');
+
+      const reply = wantsPump
+        ? (lang === 'bn-BD'
+            ? 'প্রয়োজনীয় গাছগুলোতে ১০ সেকেন্ড পানি পাম্প করছি।'
+            : 'Pumping water for 10s on necessary trees.')
+        : (lang === 'bn-BD'
+            ? 'সব গাছের আর্দ্রতা নজরে আছে। পানি দিতে চাইলে বলুন।'
+            : 'Moisture sensors are healthy. Ask me to pump whenever needed.');
+
+      stageCaption.textContent = reply;
+      logAiReply(reply);
+
+      if (wantsPump) {
+        const label = lang === 'bn-BD' ? 'Watering · Monstera & Fiddle Leaf' : 'Watering · Monstera & Fiddle Leaf';
+        startPumpStrip(label);
+        logWateringCard(label);
+      }
+
+      if (audioOn && 'speechSynthesis' in window) {
+        const utter = new SpeechSynthesisUtterance(reply);
+        utter.lang = lang;
+        utter.onend = () => { targetEnergy = 0.25; };
+        speechSynthesis.speak(utter);
+      } else {
+        setTimeout(() => { targetEnergy = 0.25; }, 2200);
+      }
+    }
+
+    function startPumpStrip(label) {
+      let left = 10;
+      pumpLabel.textContent = label;
+      pumpCountdown.textContent = '10s';
+      pumpFill.style.width = '0%';
+      pumpStrip.classList.remove('hidden');
+      pumpStrip.classList.add('flex');
+
+      pumpInterval = setInterval(() => {
+        left -= 1;
+        pumpFill.style.width = `${((10 - left) / 10) * 100}%`;
+        if (left > 0) {
+          pumpCountdown.textContent = `${left}s`;
+        } else {
+          clearInterval(pumpInterval);
+          pumpInterval = null;
+          pumpCountdown.textContent = 'Done';
+        }
+      }, 1000);
+    }
+
+    function resetToIdle(msg = 'কথা বলতে মাইকে ট্যাপ করুন') {
+      phase = 'idle';
+      targetEnergy = 0.08;
+      micBtn.classList.remove('bg-terracotta', 'bg-olive');
+      micBtn.classList.add('bg-forest', 'mic-idle');
+      micBtn.setAttribute('aria-pressed', 'false');
+      micIcon.textContent = 'mic';
+      stageCaption.textContent = msg;
+      stateLabel.textContent = 'Gemini 2.5 Flash Live · Ready';
+      syncManualSend();
+    }
+
+    micBtn.addEventListener('click', () => {
+      if (phase === 'listening') {
+        if (sendMode === 'manual' && transcript) sendPrompt(transcript);
+        else {
+          if (recognition) {
+            try { recognition.stop(); } catch (_) {}
+          }
+          resetToIdle();
+        }
+      } else {
+        startListening();
+      }
+    });
+
+    manualSendBtn.addEventListener('click', () => {
+      if (transcript) sendPrompt(transcript);
+    });
+  </script>
+</body>
+</html>
