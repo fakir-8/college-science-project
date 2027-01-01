@@ -1128,7 +1128,7 @@
       <footer class="main-foot">
         <span>Live transcription <code id="model-live-name">gemini-transcribe-live-1</code></span>
         <span aria-hidden="true">·</span>
-        <span class="model-name">Answers <code id="model-reply-name">gemini-3.8-flash</code></span>
+        <span class="model-name">Answers <code id="model-reply-name">gemini-3.5-flash-lite</code></span>
       </footer>
     </div>
   </div>
@@ -1243,7 +1243,8 @@
     const API_BASE = 'https://generativelanguage.googleapis.com/v1beta';
     const LIVE_MODEL = 'gemini-transcribe-live-1';
     const WS_BASE = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent';
-    const REPLY_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash-lite'];
+    const REPLY_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest'];
+    const REPLY_TIMEOUT_MS = 12000;
     const TARGET_RATE = 16000;
     const CHUNK_SAMPLES = 1600; // 100 ms at 16 kHz
     const SESSION_ROTATE_MS = 8.5 * 60 * 1000;
@@ -2255,10 +2256,26 @@
       }));
       let lastProblem = null;
 
+      const hasFallback = (index) => index < REPLY_MODELS.length - 1;
+      const timeoutProblem = { status: 0, message: 'timeout' };
+
       for (let index = 0; index < REPLY_MODELS.length; index += 1) {
         const model = REPLY_MODELS[index];
         const generationConfig = { temperature: 0.7, maxOutputTokens: 800 };
-        if (model === 'gemini-3.8-flash') generationConfig.thinkingConfig = { thinkingLevel: 'low' };
+
+        const attempt = new AbortController();
+        let timedOut = false;
+        const onOuterAbort = () => attempt.abort();
+        if (controller.signal.aborted) throw new DOMException('Aborted', 'AbortError');
+        controller.signal.addEventListener('abort', onOuterAbort, { once: true });
+        const timeoutId = setTimeout(() => {
+          timedOut = true;
+          attempt.abort();
+        }, REPLY_TIMEOUT_MS);
+        const clearAttempt = () => {
+          clearTimeout(timeoutId);
+          controller.signal.removeEventListener('abort', onOuterAbort);
+        };
 
         let response;
         try {
@@ -2273,22 +2290,32 @@
               contents,
               generationConfig,
             }),
-            signal: controller.signal,
+            signal: attempt.signal,
             cache: 'no-store',
           });
         } catch (error) {
+          clearAttempt();
+          if (timedOut) {
+            lastProblem = timeoutProblem;
+            if (hasFallback(index)) continue;
+            throw new AppError('timeout', 'Gemini did not answer in time. Check your internet connection and try again.');
+          }
           if (error && error.name === 'AbortError') throw error;
           throw new AppError('network', 'Could not reach Gemini. Check your internet connection and try again.');
         }
 
         if (!response.ok) {
+          clearAttempt();
           const info = await readApiError(response);
           lastProblem = info;
           const retryable = [404, 429, 500, 503].includes(response.status);
-          if (retryable && index < REPLY_MODELS.length - 1) continue;
+          if (retryable && hasFallback(index)) continue;
           throw new AppError('api', apiErrorMessage(info));
         }
-        if (!response.body) throw new AppError('api', 'Gemini returned an empty stream. Try again.');
+        if (!response.body) {
+          clearAttempt();
+          throw new AppError('api', 'Gemini returned an empty stream. Try again.');
+        }
 
         state.currentReplyModel = model;
         els.modelReplyName.textContent = model;
@@ -2309,7 +2336,10 @@
           for (const part of parts) {
             if (part && typeof part.text === 'string' && !part.thought) {
               if (part.text) {
-                sawText = true;
+                if (!sawText) {
+                  sawText = true;
+                  clearAttempt();
+                }
                 onDelta(part.text);
               }
             }
@@ -2329,30 +2359,52 @@
           consumeJson(json);
         };
 
-        while (true) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          if (token !== state.replySeq) {
-            try { await reader.cancel(); } catch (_) {}
-            throw new DOMException('Aborted', 'AbortError');
+        try {
+          while (true) {
+            if (token !== state.replySeq) {
+              try { await reader.cancel(); } catch (_) {}
+              throw new DOMException('Aborted', 'AbortError');
+            }
+            const { value, done } = await reader.read();
+            if (done) break;
+            if (token !== state.replySeq) {
+              try { await reader.cancel(); } catch (_) {}
+              throw new DOMException('Aborted', 'AbortError');
+            }
+            buffer += decoder.decode(value, { stream: true });
+            let newline = buffer.indexOf('\n');
+            while (newline !== -1) {
+              const line = buffer.slice(0, newline);
+              buffer = buffer.slice(newline + 1);
+              consumeLine(line);
+              newline = buffer.indexOf('\n');
+            }
           }
-          buffer += decoder.decode(value, { stream: true });
-          let newline = buffer.indexOf('\n');
-          while (newline !== -1) {
-            const line = buffer.slice(0, newline);
-            buffer = buffer.slice(newline + 1);
-            consumeLine(line);
-            newline = buffer.indexOf('\n');
+          buffer += decoder.decode();
+          if (buffer.trim()) {
+            for (const line of buffer.split('\n')) consumeLine(line);
           }
+        } catch (error) {
+          if (timedOut) {
+            lastProblem = timeoutProblem;
+            if (hasFallback(index)) continue;
+            throw new AppError('timeout', 'Gemini did not answer in time. Check your internet connection and try again.');
+          }
+          if (error && error.name === 'AbortError') throw error;
+          throw error;
+        } finally {
+          clearAttempt();
         }
-        buffer += decoder.decode();
-        if (buffer.trim()) {
-          for (const line of buffer.split('\n')) consumeLine(line);
+        if (!sawText) {
+          if (hasFallback(index)) continue;
+          throw new AppError('empty', 'Gemini returned an empty reply. Try again.');
         }
-        if (!sawText) throw new AppError('empty', 'Gemini returned an empty reply. Try again.');
         return { model };
       }
 
+      if (lastProblem === timeoutProblem) {
+        throw new AppError('timeout', 'Gemini did not answer in time. Check your internet connection and try again.');
+      }
       throw new AppError('api', apiErrorMessage(lastProblem));
     }
 
