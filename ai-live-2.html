@@ -1,634 +1,2725 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CCJ Section A · Digital Gardener — Gemini Live</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
-  <script>
-    window.tailwind = window.tailwind || {};
-    window.tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            surface: '#FBF9F2',
-            olive: '#606C38',
-            forest: '#283618',
-            cream: '#FEFAE0',
-            amber: '#DDA15E',
-            terracotta: '#BC6C25',
-            sage: '#E6EBD5',
-            sand: '#EFECE2',
-          },
-        },
-      },
-    };
-  </script>
-  <link rel="stylesheet" href="https://fakir-8.github.io/font-cdn/kalpurush.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL@24,400,0..1&display=block" rel="stylesheet" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#F6F2E8" />
+  <title>Digital Gardener — Gemini Live</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    @font-face {
-      font-family: 'Kalpurush';
-      src:
-        url('https://fakir-8.github.io/font-cdn/kalpurush/Kalpurush.woff2') format('woff2'),
-        url('https://fakir-8.github.io/font-cdn/Kalpurush.woff2') format('woff2'),
-        url('https://fakir-8.github.io/font-cdn/kalpurush/Kalpurush.ttf') format('truetype');
-      font-weight: 400 700;
-      font-style: normal;
-      font-display: swap;
+    :root {
+      --bg: #F6F2E8;
+      --paper: #FCFAF4;
+      --ink: #1F2E1B;
+      --ink-soft: #4F5B4B;
+      --muted: #7A8176;
+      --olive: #5D6F46;
+      --olive-strong: #3E522F;
+      --forest: #23331E;
+      --terracotta: #BC6B3D;
+      --terracotta-dark: #9E542C;
+      --amber: #D9A45E;
+      --sand: #E8E1D2;
+      --sand-soft: #F0EBE0;
+      --line: rgba(35, 51, 30, 0.12);
+      --line-strong: rgba(35, 51, 30, 0.2);
+      --danger: #9E3A2B;
+      --danger-bg: #FBEDE9;
+      --shadow: 0 1px 2px rgba(35, 51, 30, 0.05), 0 16px 40px -24px rgba(35, 51, 30, 0.28);
+      --font-ui: "Google Sans", "Noto Sans Bengali", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
 
-    @font-face {
-      font-family: 'BnFont';
-      src: local('Kalpurush'), url('https://fakir-8.github.io/font-cdn/kalpurush/Kalpurush.woff2') format('woff2');
-      unicode-range: U+0980-09FF, U+200C-200D, U+25CC;
-      font-display: swap;
-    }
-
-    @font-face {
-      font-family: 'EnFont';
-      src: local('Google Sans');
-      unicode-range: U+0000-007F, U+0080-024F, U+2000-206F;
-      font-display: swap;
-    }
-
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { height: 100%; }
     body {
-      font-family: 'EnFont', 'BnFont', 'Google Sans', 'Kalpurush', sans-serif;
+      margin: 0;
+      font-family: var(--font-ui);
+      color: var(--ink);
       background:
-        radial-gradient(circle at 72% 40%, rgba(221, 161, 94, 0.16), transparent 44%),
-        radial-gradient(circle at 72% 56%, rgba(96, 108, 56, 0.12), transparent 58%),
-        #FBF9F2;
+        radial-gradient(1100px 700px at 82% 8%, rgba(221, 184, 120, 0.18), transparent 62%),
+        radial-gradient(900px 800px at 50% 110%, rgba(93, 111, 70, 0.10), transparent 60%),
+        var(--bg);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
     }
+    button, input, textarea { font: inherit; color: inherit; }
+    button { -webkit-tap-highlight-color: transparent; }
+    a { color: var(--olive-strong); }
+    .icon {
+      width: 20px;
+      height: 20px;
+      display: block;
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .sr-only {
+      position: absolute !important;
+      width: 1px; height: 1px;
+      padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0);
+      white-space: nowrap; border: 0;
+    }
+    :focus-visible { outline: 3px solid rgba(188, 107, 61, 0.45); outline-offset: 3px; }
 
-    .material-symbols-rounded {
-      display: inline-block;
-      width: 1em;
-      height: 1em;
-      line-height: 1 !important;
-      box-sizing: content-box;
+    #app {
+      display: flex;
+      height: 100vh;
+      height: 100dvh;
       overflow: hidden;
+    }
+
+    /* ---------- Sidebar ---------- */
+    .sidebar {
+      width: 380px;
+      flex: 0 0 380px;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: rgba(236, 231, 218, 0.82);
+      border-right: 1px solid var(--line);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      z-index: 30;
+    }
+    .sidebar-head { padding: 28px 24px 18px; }
+    .brand-row { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      width: 38px; height: 38px;
+      border-radius: 13px;
+      background: var(--forest);
+      color: #F8F4E8;
+      display: grid; place-items: center;
+      box-shadow: 0 10px 22px -12px rgba(35, 51, 30, 0.6);
+      flex: none;
+    }
+    .brand-mark .icon { width: 21px; height: 21px; }
+    .brand-kicker {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.19em;
+      text-transform: uppercase;
+      color: var(--olive);
+      line-height: 1.3;
+    }
+    .brand-title {
+      margin: 14px 0 4px;
+      font-size: 27px;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      font-weight: 700;
+      color: var(--forest);
+    }
+    .brand-sub { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); }
+    .sidebar-close {
+      margin-left: auto;
+      display: none;
+      width: 36px; height: 36px;
+      align-items: center; justify-content: center;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(252, 250, 244, 0.7);
+      cursor: pointer;
+    }
+    .rule { height: 1px; background: var(--line); margin: 0 24px; }
+
+    .feed-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 24px 10px;
+    }
+    .feed-heading-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .feed-heading {
+      margin: 0;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+    .count-pill {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 22px; height: 20px;
+      padding: 0 7px;
+      border-radius: 999px;
+      background: rgba(93, 111, 70, 0.12);
+      color: var(--olive-strong);
+      font-size: 11px; font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .text-btn {
+      border: 0; background: transparent; padding: 5px 2px;
+      font-size: 12px; font-weight: 600;
+      color: var(--olive-strong);
+      cursor: pointer;
+      border-radius: 6px;
+      transition: color 0.18s, opacity 0.18s;
+    }
+    .text-btn:hover:not(:disabled) { color: var(--terracotta-dark); }
+    .text-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+
+    .feed {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 4px 20px 18px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      scroll-behavior: smooth;
+      overscroll-behavior: contain;
+    }
+    .feed::-webkit-scrollbar, .caption-text::-webkit-scrollbar, dialog::-webkit-scrollbar { width: 6px; }
+    .feed::-webkit-scrollbar-thumb, .caption-text::-webkit-scrollbar-thumb, dialog::-webkit-scrollbar-thumb {
+      background: rgba(35, 51, 30, 0.16);
+      border-radius: 999px;
+    }
+    .empty-state { padding: 20px 2px 10px; text-align: left; }
+    .empty-mark {
+      width: 42px; height: 42px;
+      border-radius: 14px;
+      background: rgba(252, 250, 244, 0.8);
+      border: 1px solid var(--line);
+      color: var(--olive);
+      display: grid; place-items: center;
+      margin-bottom: 14px;
+    }
+    .empty-state h2 {
+      margin: 0 0 6px;
+      font-size: 19px;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+      color: var(--forest);
+    }
+    .empty-state p {
+      margin: 0 0 16px;
+      font-size: 13.5px;
+      line-height: 1.62;
+      color: var(--ink-soft);
+    }
+    .suggestion-list { display: flex; flex-direction: column; gap: 8px; }
+    .suggestion {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--line);
+      background: rgba(252, 250, 244, 0.72);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--ink-soft);
+      cursor: pointer;
+      transition: border-color 0.18s, background 0.18s, transform 0.18s;
+    }
+    .suggestion:hover {
+      border-color: rgba(93, 111, 70, 0.4);
+      background: var(--paper);
+      transform: translateY(-1px);
+    }
+
+    .msg {
+      border-radius: 17px;
+      padding: 11px 14px 12px;
+      box-shadow: 0 1px 2px rgba(35, 51, 30, 0.04);
+      animation: msgIn 0.22s ease-out both;
+    }
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .msg-user {
+      margin-right: 18px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-bottom-left-radius: 5px;
+    }
+    .msg-assistant {
+      margin-left: 18px;
+      background: var(--forest);
+      color: #F8F4E8;
+      border-bottom-right-radius: 5px;
+      box-shadow: 0 12px 24px -20px rgba(35, 51, 30, 0.65);
+    }
+    .msg-system {
+      background: var(--danger-bg);
+      border: 1px solid rgba(158, 58, 43, 0.2);
+      color: var(--danger);
+      font-size: 12.5px;
+      line-height: 1.5;
+      padding: 10px 12px;
+    }
+    .msg-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+    .msg-role {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--terracotta-dark);
+    }
+    .msg-assistant .msg-role { color: #D9B27A; }
+    .msg-time {
+      font-size: 10px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
       white-space: nowrap;
-      vertical-align: middle;
-      font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    }
+    .msg-assistant .msg-time { color: rgba(248, 244, 232, 0.55); }
+    .msg-body {
+      font-size: 14.5px;
+      line-height: 1.64;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .msg-assistant .msg-body { color: #F8F4E8; }
+    .msg.is-pending .msg-body { opacity: 0.72; }
+
+    .sidebar-foot {
+      padding: 13px 24px calc(15px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--muted);
+      flex: none;
+    }
+    .sidebar-foot strong { color: var(--ink-soft); font-weight: 600; }
+    .sidebar-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      background: rgba(22, 31, 20, 0.44);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+      display: none;
+    }
+    /* ---------- Main column ---------- */
+    .main {
+      flex: 1;
+      min-width: 0;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .topbar {
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 18px clamp(16px, 3vw, 32px) 10px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .icon-btn.menu-btn { display: none; }
+    .topbar-title {
+      display: none;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--forest);
+      white-space: nowrap;
+    }
+    .mode-switch {
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(35, 51, 30, 0.07);
+      border: 1px solid rgba(35, 51, 30, 0.06);
+      flex: none;
+      isolation: isolate;
+    }
+    .mode-thumb {
+      position: absolute;
+      top: 4px; bottom: 4px; left: 4px;
+      width: calc(50% - 4px);
+      border-radius: 999px;
+      background: var(--forest);
+      box-shadow: 0 5px 12px -5px rgba(35, 51, 30, 0.5);
+      transition: transform 0.26s cubic-bezier(0.2, 0, 0, 1);
+      z-index: 0;
+    }
+    .mode-switch[data-mode="auto"] .mode-thumb { transform: translateX(100%); }
+    .mode-btn {
+      position: relative;
+      z-index: 1;
+      min-width: 82px;
+      padding: 8px 13px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.2s;
+    }
+    .mode-btn[aria-selected="true"] { color: #FAF7EE; }
+    .topbar-actions { display: flex; align-items: center; gap: 7px; flex: none; }
+    .lang-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(252, 250, 244, 0.62);
+      color: var(--ink-soft);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      max-width: 170px;
+    }
+    .lang-pill span { overflow: hidden; text-overflow: ellipsis; }
+    .lang-pill i {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--olive);
+      flex: none;
+    }
+    .icon-btn {
+      position: relative;
+      width: 38px; height: 38px;
+      display: inline-grid; place-items: center;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(252, 250, 244, 0.62);
+      color: var(--ink-soft);
+      cursor: pointer;
+      transition: background 0.18s, border-color 0.18s, color 0.18s;
+      flex: none;
+    }
+    .icon-btn:hover { background: var(--paper); border-color: var(--line-strong); color: var(--ink); }
+    .icon-btn .icon { width: 19px; height: 19px; }
+    .icon-btn.is-off { color: var(--muted); background: rgba(35, 51, 30, 0.05); }
+    .dot-badge {
+      position: absolute;
+      top: 5px; right: 5px;
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--terracotta);
+      box-shadow: 0 0 0 2px var(--paper);
     }
 
-    @keyframes breathe {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.05); }
+    .error-banner {
+      flex: none;
+      width: min(calc(100% - 32px), 660px);
+      margin: 0 auto 8px;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 11px 10px 11px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(158, 58, 43, 0.22);
+      background: var(--danger-bg);
+      color: var(--danger);
+      font-size: 12.5px;
+      line-height: 1.5;
+      box-shadow: 0 12px 30px -26px rgba(158, 58, 43, 0.6);
     }
-    .mic-idle { animation: breathe 4.2s ease-in-out infinite; }
+    .error-banner .icon { width: 17px; height: 17px; margin-top: 1px; }
+    .error-banner p { flex: 1; margin: 0; min-width: 0; overflow-wrap: anywhere; }
+    .error-actions { display: flex; align-items: center; gap: 2px; flex: none; }
+    .error-link {
+      border: 0; background: transparent; padding: 3px 6px;
+      font-size: 12px; font-weight: 700; color: var(--danger);
+      cursor: pointer; border-radius: 6px; text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .error-dismiss {
+      width: 26px; height: 26px; border: 0; border-radius: 999px;
+      background: transparent; color: var(--danger);
+      display: grid; place-items: center; cursor: pointer;
+    }
+    .error-dismiss:hover { background: rgba(158, 58, 43, 0.1); }
+    .error-dismiss .icon { width: 15px; height: 15px; margin: 0; }
 
-    .quiet-scroll::-webkit-scrollbar { width: 5px; }
-    .quiet-scroll::-webkit-scrollbar-thumb {
-      background: rgba(40, 54, 24, 0.16);
-      border-radius: 9999px;
+    .main-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 8px clamp(16px, 3vw, 32px) 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overscroll-behavior: contain;
+    }
+    .stage {
+      width: min(100%, 620px);
+      margin: auto 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 17px;
+    }
+    .phase-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(252, 250, 244, 0.72);
+      color: var(--ink-soft);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      box-shadow: 0 8px 18px -18px rgba(35, 51, 30, 0.45);
+    }
+    .phase-pill i {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--olive);
+      flex: none;
+    }
+    body[data-phase="connecting"] .phase-pill i,
+    body[data-phase="thinking"] .phase-pill i { background: var(--amber); animation: dotPulse 1.2s ease-in-out infinite; }
+    body[data-phase="listening"] .phase-pill i { background: var(--terracotta); animation: dotPulse 1.3s ease-in-out infinite; }
+    body[data-phase="speaking"] .phase-pill i { background: var(--olive); animation: dotPulse 1.5s ease-in-out infinite; }
+    @keyframes dotPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.72); }
+    }
+
+    /* ---------- Voice orb ---------- */
+    .voice-stage {
+      --energy: 0;
+      position: relative;
+      width: clamp(222px, 31vh, 292px);
+      aspect-ratio: 1;
+      flex: none;
+      display: grid;
+      place-items: center;
+    }
+    .ring {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      transition: border-color 0.3s ease, background 0.3s ease, opacity 0.3s ease;
+      will-change: transform;
+    }
+    .ring-1 {
+      inset: 3%;
+      border: 1px solid rgba(93, 111, 70, 0.16);
+      background: radial-gradient(circle, rgba(93, 111, 70, 0.055), transparent 68%);
+      transform: scale(calc(1 + var(--energy) * 0.085));
+    }
+    .ring-2 {
+      inset: 15%;
+      border: 1px solid rgba(93, 111, 70, 0.22);
+      transform: scale(calc(1 + var(--energy) * 0.055));
+    }
+    .ring-3 {
+      inset: 27%;
+      border: 1px solid rgba(93, 111, 70, 0.26);
+      background: rgba(252, 250, 244, 0.52);
+    }
+    .mic-btn {
+      position: relative;
+      z-index: 2;
+      width: clamp(106px, 15vh, 132px);
+      aspect-ratio: 1;
+      border: 0;
+      border-radius: 50%;
+      background: linear-gradient(150deg, #2C4025, #1D2C18);
+      color: #FBF7EC;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 24px 44px -18px rgba(35, 51, 30, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transition: transform 0.2s ease, background 0.3s ease, box-shadow 0.3s ease;
+    }
+    .mic-btn:hover { transform: translateY(-2px); }
+    .mic-btn:active { transform: scale(0.96); }
+    .mic-btn .icon { width: 40px; height: 40px; stroke-width: 1.7; }
+    body[data-phase="idle"] .mic-btn .icon { animation: idleFloat 3.8s ease-in-out infinite; }
+    @keyframes idleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-2px); }
+    }
+    body[data-phase="connecting"] .mic-btn {
+      background: linear-gradient(150deg, #B98C57, #9B6D3D);
+      box-shadow: 0 24px 44px -18px rgba(185, 140, 87, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.13);
+    }
+    body[data-phase="listening"] .mic-btn {
+      background: linear-gradient(150deg, #C77B4E, #A5562C);
+      box-shadow: 0 24px 44px -18px rgba(188, 107, 61, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    body[data-phase="thinking"] .mic-btn,
+    body[data-phase="speaking"] .mic-btn {
+      background: linear-gradient(150deg, #66794F, #495B37);
+      box-shadow: 0 24px 44px -18px rgba(73, 91, 55, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.13);
+    }
+    body[data-phase="listening"] .ring-1 {
+      border-color: rgba(188, 107, 61, 0.25);
+      background: radial-gradient(circle, rgba(188, 107, 61, 0.09), transparent 68%);
+    }
+    body[data-phase="listening"] .ring-2 {
+      border-color: rgba(188, 107, 61, 0.48);
+      animation: ringPulse 2.2s ease-in-out infinite;
+    }
+    body[data-phase="listening"] .ring-3 {
+      border-color: rgba(188, 107, 61, 0.34);
+      background: rgba(255, 249, 242, 0.62);
+    }
+    body[data-phase="connecting"] .ring-2,
+    body[data-phase="thinking"] .ring-2 {
+      border-color: rgba(217, 164, 94, 0.52);
+      animation: ringPulse 1.35s ease-in-out infinite;
+    }
+    body[data-phase="connecting"] .ring-3,
+    body[data-phase="thinking"] .ring-3 {
+      border-color: rgba(217, 164, 94, 0.36);
+      background: rgba(255, 249, 239, 0.58);
+    }
+    body[data-phase="speaking"] .ring-1 { border-color: rgba(93, 111, 70, 0.34); }
+    body[data-phase="speaking"] .ring-2 {
+      border-color: rgba(93, 111, 70, 0.46);
+      animation: ringPulse 1.8s ease-in-out infinite;
+    }
+    body[data-phase="speaking"] .ring-3 {
+      border-color: rgba(93, 111, 70, 0.36);
+      background: rgba(247, 250, 240, 0.6);
+    }
+    @keyframes ringPulse {
+      0%, 100% { opacity: 1; transform: scale(calc(1 + var(--energy) * 0.055)); }
+      50% { opacity: 0.58; transform: scale(calc(1.045 + var(--energy) * 0.055)); }
+    }
+
+    /* ---------- Live caption ---------- */
+    .caption-card {
+      width: 100%;
+      max-width: 560px;
+      min-height: 132px;
+      padding: 15px 20px 17px;
+      border-radius: 22px;
+      border: 1px solid var(--line);
+      background: rgba(252, 250, 244, 0.8);
+      box-shadow: 0 16px 34px -30px rgba(35, 51, 30, 0.5);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      text-align: left;
+      transition: border-color 0.25s ease, background 0.25s ease;
+    }
+    .caption-card[data-kind="assistant"] { border-color: rgba(188, 107, 61, 0.24); background: rgba(253, 249, 242, 0.9); }
+    .caption-card[data-kind="error"] { border-color: rgba(158, 58, 43, 0.28); background: rgba(251, 237, 233, 0.86); }
+    .caption-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 20px; }
+    .caption-speaker {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--terracotta-dark);
+    }
+    .caption-card[data-kind="assistant"] .caption-speaker { color: var(--olive-strong); }
+    .caption-card[data-kind="idle"] .caption-speaker,
+    .caption-card[data-kind="setup"] .caption-speaker { color: var(--muted); }
+    .caption-card[data-kind="error"] .caption-speaker { color: var(--danger); }
+    .caption-chip {
+      display: inline-flex; align-items: center;
+      max-width: 190px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(93, 111, 70, 0.1);
+      color: var(--olive-strong);
+      font-size: 10.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .caption-text {
+      margin: 0;
+      flex: 1;
+      max-height: 150px;
+      overflow-y: auto;
+      font-size: clamp(18px, 2.1vw, 22px);
+      font-weight: 500;
+      line-height: 1.5;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      scrollbar-width: thin;
+    }
+    .caption-text.is-placeholder {
+      font-size: 15.5px;
+      font-weight: 400;
+      line-height: 1.62;
+      letter-spacing: 0;
+      color: var(--muted);
+    }
+    .caption-card[data-kind="error"] .caption-text { color: var(--danger); font-size: 15.5px; font-weight: 400; }
+
+    .setup-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: -4px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(188, 107, 61, 0.32);
+      background: rgba(252, 250, 244, 0.88);
+      color: var(--terracotta-dark);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 12px 24px -22px rgba(158, 84, 44, 0.5);
+      transition: background 0.18s, border-color 0.18s, transform 0.18s;
+    }
+    .setup-btn:hover { background: #fff; border-color: rgba(188, 107, 61, 0.55); transform: translateY(-1px); }
+    .setup-btn .icon { width: 17px; height: 17px; }
+
+    /* ---------- Composer ---------- */
+    .composer {
+      width: 100%;
+      max-width: 560px;
+      padding: 12px 12px 10px 17px;
+      border-radius: 22px;
+      border: 1px solid var(--line);
+      background: rgba(252, 250, 244, 0.9);
+      box-shadow: var(--shadow);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .composer:focus-within { border-color: rgba(93, 111, 70, 0.42); box-shadow: 0 1px 2px rgba(35, 51, 30, 0.05), 0 18px 44px -26px rgba(35, 51, 30, 0.36); }
+    .composer textarea {
+      display: block;
+      width: 100%;
+      min-height: 44px;
+      max-height: 132px;
+      padding: 2px 4px 0 0;
+      border: 0;
+      outline: 0;
+      resize: none;
+      background: transparent;
+      font-size: 15.5px;
+      line-height: 1.58;
+      color: var(--ink);
+      overflow-y: auto;
+    }
+    .composer textarea::placeholder { color: var(--muted); opacity: 0.9; }
+    .composer-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 7px;
+    }
+    .composer-hint {
+      margin: 0;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--muted);
+      min-width: 0;
+    }
+    .send-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 40px;
+      padding: 0 17px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--terracotta);
+      color: #FFFBF4;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      flex: none;
+      box-shadow: 0 10px 20px -12px rgba(188, 107, 61, 0.7);
+      transition: background 0.18s, opacity 0.18s, transform 0.18s;
+    }
+    .send-btn:hover:not(:disabled) { background: var(--terracotta-dark); transform: translateY(-1px); }
+    .send-btn:active:not(:disabled) { transform: scale(0.97); }
+    .send-btn:disabled { opacity: 0.38; cursor: not-allowed; box-shadow: none; }
+    .send-btn .icon { width: 17px; height: 17px; }
+
+    .main-foot {
+      flex: none;
+      padding: 4px 18px calc(12px + env(safe-area-inset-bottom));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 5px 8px;
+      text-align: center;
+      font-size: 10.5px;
+      line-height: 1.4;
+      color: var(--muted);
+    }
+    .main-foot code { font-family: var(--font-mono); font-size: 10px; color: var(--ink-soft); }
+
+    /* ---------- Settings dialog ---------- */
+    dialog.modal {
+      width: min(calc(100vw - 28px), 520px);
+      max-height: calc(100vh - 28px);
+      max-height: calc(100dvh - 28px);
+      padding: 0;
+      border: 0;
+      border-radius: 24px;
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: 0 34px 90px -24px rgba(18, 28, 16, 0.55);
+      overflow-y: auto;
+    }
+    dialog.modal::backdrop {
+      background: rgba(20, 29, 18, 0.52);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+    dialog.modal[open] { animation: modalIn 0.2s ease-out both; }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-inner { padding: 25px 25px 21px; }
+    .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 14px; }
+    .modal-head h2 { margin: 0 0 5px; font-size: 21px; line-height: 1.2; letter-spacing: -0.02em; color: var(--forest); }
+    .modal-head p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--ink-soft); }
+    .modal-x {
+      width: 34px; height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--ink-soft);
+      display: grid; place-items: center;
+      cursor: pointer;
+      flex: none;
+    }
+    .modal-x:hover { background: var(--sand-soft); }
+    .modal-x .icon { width: 17px; height: 17px; }
+    .field-label { display: block; margin: 0 0 6px; font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+    .key-field {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0 5px 0 13px;
+      border-radius: 14px;
+      border: 1px solid var(--line-strong);
+      background: #FFFFFF;
+      transition: border-color 0.18s, box-shadow 0.18s;
+    }
+    .key-field:focus-within { border-color: rgba(93, 111, 70, 0.62); box-shadow: 0 0 0 3px rgba(93, 111, 70, 0.12); }
+    .key-field input {
+      flex: 1;
+      min-width: 0;
+      height: 46px;
+      padding: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      letter-spacing: -0.01em;
+    }
+    .key-field input::placeholder { font-family: var(--font-ui); font-size: 13px; letter-spacing: 0; color: var(--muted); }
+    .reveal-btn {
+      width: 34px; height: 34px;
+      display: grid; place-items: center;
+      border: 0; border-radius: 999px;
+      background: transparent; color: var(--ink-soft);
+      cursor: pointer; flex: none;
+    }
+    .reveal-btn:hover { background: var(--sand-soft); }
+    .reveal-btn .icon { width: 18px; height: 18px; }
+    .field-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; flex-wrap: wrap; }
+    .helper-link { font-size: 12px; font-weight: 600; text-decoration: none; }
+    .helper-link:hover { text-decoration: underline; text-underline-offset: 2px; }
+    .check-row {
+      display: inline-flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 14px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--ink-soft);
+      cursor: pointer;
+    }
+    .check-row input { width: 16px; height: 16px; margin: 1px 0 0; accent-color: var(--olive); flex: none; }
+    .modal-note {
+      margin: 15px 0 0;
+      padding: 11px 13px;
+      border-radius: 14px;
+      background: var(--sand-soft);
+      border: 1px solid rgba(35, 51, 30, 0.06);
+      font-size: 12px;
+      line-height: 1.58;
+      color: var(--ink-soft);
+    }
+    .modal-note strong { color: var(--ink); font-weight: 600; }
+    .form-error {
+      margin: 12px 0 0;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--danger-bg);
+      border: 1px solid rgba(158, 58, 43, 0.2);
+      color: var(--danger);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .modal-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 19px; flex-wrap: wrap; }
+    .modal-actions-right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+    .btn {
+      height: 42px;
+      padding: 0 17px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s, opacity 0.18s, border-color 0.18s;
+      white-space: nowrap;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--forest); color: #FAF7EE; box-shadow: 0 12px 22px -14px rgba(35, 51, 30, 0.6); }
+    .btn-primary:hover:not(:disabled) { background: #182514; }
+    .btn-ghost { background: transparent; border-color: var(--line-strong); color: var(--ink-soft); }
+    .btn-ghost:hover:not(:disabled) { background: var(--sand-soft); }
+    .btn-danger { background: transparent; color: var(--danger); padding: 0 4px; height: 36px; }
+    .btn-danger:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 2px; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      z-index: 120;
+      max-width: calc(100vw - 32px);
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: var(--forest);
+      color: #FAF7EE;
+      font-size: 12.5px;
+      font-weight: 500;
+      line-height: 1.4;
+      text-align: center;
+      box-shadow: 0 18px 40px -18px rgba(20, 30, 18, 0.7);
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 12px);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 960px) {
+      .sidebar {
+        position: fixed;
+        top: 0; left: 0; bottom: 0;
+        width: min(88vw, 380px);
+        transform: translateX(-102%);
+        transition: transform 0.26s cubic-bezier(0.2, 0, 0, 1);
+        box-shadow: 24px 0 60px -30px rgba(20, 30, 18, 0.55);
+        background: #EFEADD;
+      }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-close { display: inline-flex; }
+      .sidebar-backdrop { display: block; }
+      .sidebar-backdrop.show { opacity: 1; pointer-events: auto; }
+      .icon-btn.menu-btn { display: inline-grid; }
+      .topbar-title { display: block; }
+      .main-scroll { justify-content: flex-start; }
+    }
+    @media (min-width: 961px) {
+      .sidebar { position: relative; }
+    }
+    @media (max-width: 640px) {
+      .topbar { padding-top: calc(12px + env(safe-area-inset-top)); gap: 8px; }
+      .lang-pill { display: none; }
+      .topbar-title { display: none; }
+      .brand-title { font-size: 25px; }
+      .stage { gap: 14px; }
+      .voice-stage { width: clamp(210px, 29vh, 260px); }
+      .caption-card { min-height: 126px; padding: 14px 17px 16px; border-radius: 20px; }
+      .caption-text { max-height: 140px; }
+      .composer { border-radius: 20px; padding: 11px 10px 9px 15px; }
+      .composer-hint { font-size: 11px; }
+      .main-foot { font-size: 10px; padding-left: 12px; padding-right: 12px; }
+      .main-foot .model-name { display: none; }
+    }
+    @media (max-width: 400px) {
+      .mode-btn { min-width: 72px; padding: 8px 9px; font-size: 12px; }
+      .icon-btn { width: 36px; height: 36px; }
+      .topbar-left { gap: 7px; }
+      .topbar-actions { gap: 5px; }
+      .send-btn { padding: 0 14px; }
+      .modal-inner { padding: 21px 19px 18px; }
+    }
+    @media (max-height: 700px) and (min-width: 961px) {
+      .voice-stage { width: clamp(190px, 27vh, 230px); }
+      .caption-card { min-height: 110px; }
+      .stage { gap: 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.001ms !important;
+      }
     }
   </style>
 </head>
-<body class="text-forest antialiased h-screen overflow-hidden flex flex-col lg:flex-row">
+<body data-phase="idle">
+  <!-- Inline icon sprite -->
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false">
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20.5 3.5C11 3.5 4.5 8 4.5 15.2c0 3 2.3 5.3 5.3 5.3 7 0 10.7-7.5 10.7-17Z"/><path d="M3.5 20.5c2.8-5 6.8-8.3 12-10"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3"/><path d="M9 21h6"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2.4" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9"/><path d="M18 7h2"/><circle cx="15.5" cy="7" r="2.2"/><path d="M4 17h2"/><path d="M11 17h9"/><circle cx="8.5" cy="17" r="2.2"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9.5v5h3.8L13 18.5v-13L7.8 9.5H4Z"/><path d="M16.2 9.2a4 4 0 0 1 0 5.6"/><path d="M18.8 6.6a7.6 7.6 0 0 1 0 10.8"/></symbol>
+    <symbol id="i-volume-off" viewBox="0 0 24 24"><path d="M4 9.5v5h3.8L13 18.5v-13L7.8 9.5H4Z"/><path d="m16.5 9.5 5 5"/><path d="m21.5 9.5-5 5"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="m6.5 7 .9 12.5h9.2L17.5 7"/><path d="M10 11v5"/><path d="M14 11v5"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M4 4l16 16"/><path d="M9.9 6.2A10.7 10.7 0 0 1 12 6c6 0 9.5 6 9.5 6a17 17 0 0 1-3 3.7"/><path d="M6.2 7.5A16.6 16.6 0 0 0 2.5 12s3.5 6 9.5 6c1.3 0 2.5-.2 3.6-.6"/><path d="M10.2 10.2a2.5 2.5 0 0 0 3.6 3.6"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 3 19.5h18L12 4Z"/><path d="M12 9.5v4.3"/><circle cx="12" cy="16.6" r=".6" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8"/><path d="m15 8 2.5 2.5"/><path d="m17.5 5.5 2.5 2.5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
+  </svg>
 
-  <!-- Desktop Left Sidebar (Frameless MD3, wider + divider) -->
-  <aside class="hidden lg:flex w-[400px] xl:w-[440px] shrink-0 h-screen flex-col justify-between px-7 py-8 bg-sage/35 backdrop-blur-md border-r border-forest/15">
-    <div class="flex flex-col gap-6 min-h-0 flex-1">
-      <!-- Brand Typography Logo -->
-      <div class="flex flex-col gap-1.5">
-        <div class="flex items-center gap-2.5">
-          <span class="w-9 h-9 rounded-2xl bg-forest text-cream inline-flex items-center justify-center shadow-sm">
-            <span class="material-symbols-rounded text-[20px]">eco</span>
-          </span>
-          <span class="text-[11px] font-bold tracking-[0.22em] uppercase text-olive">
-            CCJ SECTION A
-          </span>
+  <div id="app">
+    <!-- Conversation sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Conversation">
+      <div class="sidebar-head">
+        <div class="brand-row">
+          <span class="brand-mark" aria-hidden="true"><svg class="icon"><use href="#i-leaf"></use></svg></span>
+          <span class="brand-kicker">CCJ Section A</span>
+          <button id="sidebar-close" class="sidebar-close" type="button" aria-label="Close conversation">
+            <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+          </button>
         </div>
-        <h1 class="text-[28px] leading-[1.05] font-bold tracking-tight text-forest">
-          DIGITAL<br />GARDENER
-        </h1>
-        <p class="text-xs font-medium text-forest/65 tracking-wide">
-          Powered by Gemini 2.5 Flash
-        </p>
+        <h1 class="brand-title">Digital Gardener</h1>
+        <p class="brand-sub">Live voice assistant · Gemini transcription and answers</p>
+      </div>
+      <div class="rule"></div>
+
+      <div class="feed-head">
+        <div class="feed-heading-wrap">
+          <h2 class="feed-heading">Conversation</h2>
+          <span id="msg-count" class="count-pill" aria-label="0 messages">0</span>
+        </div>
+        <button id="clear-btn" class="text-btn" type="button" disabled>Clear</button>
       </div>
 
-      <!-- Subtle Divider -->
-      <div class="h-px w-full bg-forest/10"></div>
-
-      <!-- Voice Session Log & Watering Cards (Auto-scrolls) -->
-      <div class="flex items-center justify-between">
-        <span class="text-[11px] font-bold uppercase tracking-[0.16em] text-forest/55">
-          Session Feed
-        </span>
-        <button id="clear-log-btn" type="button"
-          class="text-[11px] font-semibold text-olive hover:text-forest transition-colors cursor-pointer">
-          Clear
-        </button>
+      <div id="feed" class="feed" aria-label="Conversation transcript">
+        <div id="empty-state" class="empty-state">
+          <div class="empty-mark" aria-hidden="true"><svg class="icon"><use href="#i-leaf"></use></svg></div>
+          <h2>Ready when you are</h2>
+          <p>Start the mic and speak in Bangla, English, or any other language. What you say and what Gemini replies will appear here.</p>
+          <div class="suggestion-list">
+            <button class="suggestion" type="button" data-prompt="বাংলায় একটি সহজ প্রশ্নের উত্তর দাও">বাংলায় একটি সহজ প্রশ্নের উত্তর দাও</button>
+            <button class="suggestion" type="button" data-prompt="Summarize how photosynthesis works in three sentences.">Summarize how photosynthesis works in three sentences.</button>
+            <button class="suggestion" type="button" data-prompt="Help me plan a small balcony garden.">Help me plan a small balcony garden.</button>
+          </div>
+        </div>
       </div>
 
-      <div id="sidebar-log" class="quiet-scroll flex-1 overflow-y-auto pr-1 flex flex-col gap-3 scroll-smooth">
-        <!-- Demo conversation to preview real AI layout -->
-        <div class="rounded-2xl bg-surface/90 px-3.5 py-2.5 shadow-sm">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-terracotta mb-0.5">You · Voice</div>
-          <div class="text-sm font-medium text-forest leading-snug">কোন গাছগুলোর মাটি এখন শুকনো?</div>
+      <div class="sidebar-foot">
+        <span><strong>Local transcript.</strong> Messages stay in this tab and are cleared on reload.</span>
+        <span><strong>Your key stays here.</strong> It is never added to this page or GitHub.</span>
+      </div>
+    </aside>
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Main live stage -->
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menu-btn" class="icon-btn menu-btn" type="button" aria-label="Open conversation" aria-controls="sidebar" aria-expanded="false">
+            <svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg>
+          </button>
+          <div id="mode-switch" class="mode-switch" role="tablist" aria-label="Voice send mode" data-mode="auto">
+            <span class="mode-thumb" aria-hidden="true"></span>
+            <button class="mode-btn" type="button" role="tab" data-mode="manual" aria-selected="false" aria-label="Manual send" tabindex="-1">Manual</button>
+            <button class="mode-btn" type="button" role="tab" data-mode="auto" aria-selected="true" aria-label="Auto send" tabindex="0">Auto send</button>
+          </div>
         </div>
-        <div class="rounded-2xl bg-forest/95 text-cream px-3.5 py-2.5 shadow-sm">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-amber mb-0.5">Gemini 2.5 Flash</div>
-          <div class="text-sm leading-snug">Monstera (32%) and Fiddle Leaf Fig (21%) are dry. Olive is healthy at 58%.</div>
+        <div class="topbar-actions">
+          <span class="lang-pill" id="lang-pill" title="Automatic language detection"><i></i><span id="lang-pill-text">Auto language</span></span>
+          <button id="sound-btn" class="icon-btn" type="button" aria-pressed="true" aria-label="Voice replies on" title="Voice replies on">
+            <svg class="icon" aria-hidden="true"><use id="sound-icon" href="#i-volume"></use></svg>
+          </button>
+          <button id="settings-btn" class="icon-btn" type="button" aria-label="API key settings" title="API key settings">
+            <svg class="icon" aria-hidden="true"><use href="#i-settings"></use></svg>
+            <span id="key-dot" class="dot-badge" aria-hidden="true"></span>
+          </button>
         </div>
-        <div class="rounded-2xl bg-surface/90 px-3.5 py-2.5 shadow-sm">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-terracotta mb-0.5">You · Voice</div>
-          <div class="text-sm font-medium text-forest leading-snug">Pump necessary trees</div>
+      </header>
+
+      <div id="error-banner" class="error-banner" role="alert" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+        <p id="error-text"></p>
+        <div class="error-actions">
+          <button id="error-settings" class="error-link" type="button">Settings</button>
+          <button id="error-dismiss" class="error-dismiss" type="button" aria-label="Dismiss message">
+            <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+          </button>
         </div>
-        <div class="rounded-2xl bg-forest/95 text-cream px-3.5 py-2.5 shadow-sm">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-amber mb-0.5">Gemini 2.5 Flash</div>
-          <div class="text-sm leading-snug">শুকনো গাছগুলোতে ১০ সেকেন্ডের পাম্প চালু করেছি।</div>
-        </div>
-        <div class="rounded-2xl bg-surface border border-terracotta/30 px-3.5 py-3 flex flex-col gap-2 shadow-sm">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="w-7 h-7 rounded-full bg-terracotta/15 text-terracotta inline-flex items-center justify-center shrink-0">
-                <span class="material-symbols-rounded text-[16px]">water_pump</span>
-              </span>
-              <span class="text-xs font-bold text-forest truncate">Watering · Monstera &amp; Fiddle Leaf</span>
+      </div>
+
+      <main class="main-scroll">
+        <div class="stage">
+          <div class="phase-pill" id="phase-pill" role="status" aria-live="polite">
+            <i aria-hidden="true"></i>
+            <span id="phase-label">Setup needed</span>
+          </div>
+
+          <div class="voice-stage" id="voice-stage">
+            <span class="ring ring-1" aria-hidden="true"></span>
+            <span class="ring ring-2" aria-hidden="true"></span>
+            <span class="ring ring-3" aria-hidden="true"></span>
+            <button id="mic-btn" class="mic-btn" type="button" aria-pressed="false" aria-label="Start voice session">
+              <svg class="icon" aria-hidden="true"><use id="mic-icon" href="#i-mic"></use></svg>
+            </button>
+          </div>
+
+          <section id="caption-card" class="caption-card" data-kind="setup" aria-label="Live caption">
+            <div class="caption-head">
+              <span id="caption-speaker" class="caption-speaker">Setup</span>
+              <span id="caption-chip" class="caption-chip" hidden></span>
             </div>
-            <span class="text-xs font-bold text-olive">Done</span>
-          </div>
-          <div class="w-full h-1.5 rounded-full bg-sand overflow-hidden">
-            <div class="h-full w-full bg-terracotta"></div>
-          </div>
-        </div>
-      </div>
-    </div>
+            <p id="caption-text" class="caption-text is-placeholder">Add your free Gemini API key to start. It stays in this browser.</p>
+          </section>
 
-    <div class="pt-4 text-[11px] font-medium text-forest/50 flex items-center justify-between">
-      <span>Cantonment College Jashore</span>
-      <span class="inline-flex items-center gap-1 text-olive font-semibold">
-        <span class="w-1.5 h-1.5 rounded-full bg-olive"></span> Live
-      </span>
-    </div>
-  </aside>
-
-  <!-- Right Main Live Chat Stage (Exact same clean MD3 design) -->
-  <div class="flex-1 min-w-0 h-screen flex flex-col items-center justify-between px-5 sm:px-8 py-6 lg:py-8 select-none overflow-hidden">
-
-    <!-- Minimal Top Header: Segmented Manual / Auto Toggle + Language -->
-    <header class="w-full max-w-2xl flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <div class="lg:hidden flex flex-col leading-none">
-          <span class="text-[10px] font-bold tracking-[0.18em] uppercase text-olive">CCJ SECTION A</span>
-          <span class="text-sm font-bold text-forest">DIGITAL GARDENER</span>
-        </div>
-
-        <div id="mode-switch" role="tablist" aria-label="Send mode"
-          class="relative inline-grid grid-cols-2 items-center p-1 rounded-full bg-sand/90 shadow-inner">
-          <span id="mode-thumb"
-            class="absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full bg-forest transition-transform duration-300 ease-[cubic-bezier(0.2,0,0,1)]"></span>
-          <button type="button" role="tab" data-mode="manual" aria-selected="false"
-            class="mode-btn relative z-10 px-5 py-2 rounded-full text-sm font-semibold text-forest/70 transition-colors cursor-pointer">
-            Manual
+          <button id="setup-btn" class="setup-btn" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#i-key"></use></svg>
+            Add Gemini API key
           </button>
-          <button type="button" role="tab" data-mode="auto" aria-selected="true"
-            class="mode-btn relative z-10 px-5 py-2 rounded-full text-sm font-semibold text-cream transition-colors cursor-pointer">
-            Auto
-          </button>
+
+          <form id="composer-form" class="composer" autocomplete="off">
+            <textarea id="composer" rows="1" placeholder="Or type a message here…" aria-label="Message text" enterkeyhint="send"></textarea>
+            <div class="composer-foot">
+              <p id="composer-hint" class="composer-hint">Voice text is added here in Manual mode. Edit it, then press Send.</p>
+              <button id="send-btn" class="send-btn" type="submit" disabled>
+                <span>Send</span>
+                <svg class="icon" aria-hidden="true"><use href="#i-send"></use></svg>
+              </button>
+            </div>
+          </form>
         </div>
-      </div>
+      </main>
 
-      <div class="flex items-center gap-1.5">
-        <button id="lang-toggle" type="button"
-          class="px-3.5 py-2 rounded-full bg-sage/80 hover:bg-sage text-forest text-xs font-bold tracking-wide transition-colors cursor-pointer">
-          বাংলা · EN
-        </button>
-        <button id="audio-toggle" type="button" aria-pressed="true" aria-label="Toggle AI voice"
-          class="w-10 h-10 rounded-full bg-sand/90 hover:bg-sage text-forest inline-flex items-center justify-center transition-colors cursor-pointer">
-          <span class="material-symbols-rounded text-[20px]">volume_up</span>
-        </button>
-      </div>
-    </header>
-
-    <!-- Frameless Center Live Stage -->
-    <main class="w-full max-w-2xl flex-1 flex flex-col items-center justify-center gap-7 text-center">
-
-      <!-- Compact Sent Prompt Pill (only shown right after sending, cleared on next mic tap) -->
-      <div id="sent-pill" class="hidden max-w-md px-4 py-1.5 rounded-full bg-sage/90 text-forest text-sm font-medium"></div>
-
-      <!-- Center Organic Wave + Mic Core -->
-      <div class="relative w-72 h-72 sm:w-80 sm:h-80 flex items-center justify-center">
-        <canvas id="live-wave" width="640" height="640" class="w-full h-full"></canvas>
-
-        <button id="mic-btn" type="button" aria-pressed="false" aria-label="Tap to speak"
-          class="mic-idle absolute w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-forest text-cream shadow-[0_22px_50px_-12px_rgba(40,54,24,0.48)] hover:bg-olive active:scale-95 transition-all duration-300 inline-flex items-center justify-center cursor-pointer">
-          <span id="mic-icon" class="material-symbols-rounded text-[38px]">mic</span>
-        </button>
-      </div>
-
-      <!-- Ephemeral Stage Text: Live Bangla Dictation OR AI Answer -->
-      <div class="w-full max-w-xl min-h-[112px] flex flex-col items-center justify-center gap-3 px-2">
-        <p id="stage-caption" class="text-2xl sm:text-4xl font-bold leading-snug tracking-tight text-forest transition-opacity duration-200">
-          কথা বলতে মাইকে ট্যাপ করুন
-        </p>
-
-        <!-- Inline 10s Pump Strip (only when AI pumps trees) -->
-        <div id="pump-strip" class="hidden w-full max-w-sm flex-col gap-2">
-          <div class="flex items-center justify-between text-xs font-bold text-terracotta">
-            <span id="pump-label">Pumping necessary trees</span>
-            <span id="pump-countdown" class="tabular-nums">10s</span>
-          </div>
-          <div class="w-full h-1.5 rounded-full bg-sand overflow-hidden">
-            <div id="pump-fill" class="h-full w-0 bg-terracotta transition-all duration-1000 linear"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Manual Send Pill (only visible in Manual mode when transcript exists) -->
-      <button id="manual-send-btn" type="button"
-        class="hidden px-7 py-3 rounded-full bg-terracotta hover:bg-forest text-cream text-base font-bold shadow-lg shadow-terracotta/25 transition-all inline-flex items-center gap-2 cursor-pointer">
-        <span>পাঠান</span>
-        <span class="material-symbols-rounded text-[20px]">arrow_upward</span>
-      </button>
-    </main>
-
-    <!-- Subtle Bottom Hint -->
-    <footer class="text-xs font-medium text-forest/55 tracking-wide flex items-center gap-3">
-      <span id="state-label">Gemini 2.5 Flash Live · Ready</span>
-      <span class="lg:hidden text-olive">· Sidebar on desktop</span>
-    </footer>
+      <footer class="main-foot">
+        <span>Live transcription <code id="model-live-name">gemini-transcribe-live-1</code></span>
+        <span aria-hidden="true">·</span>
+        <span class="model-name">Answers <code id="model-reply-name">gemini-3.8-flash</code></span>
+      </footer>
+    </div>
   </div>
 
-  <script>
-    const canvas = document.getElementById('live-wave');
-    const ctx = canvas.getContext('2d');
-    const micBtn = document.getElementById('mic-btn');
-    const micIcon = document.getElementById('mic-icon');
-    const stageCaption = document.getElementById('stage-caption');
-    const sentPill = document.getElementById('sent-pill');
-    const manualSendBtn = document.getElementById('manual-send-btn');
-    const stateLabel = document.getElementById('state-label');
-    const modeThumb = document.getElementById('mode-thumb');
-    const modeBtns = document.querySelectorAll('.mode-btn');
-    const langToggle = document.getElementById('lang-toggle');
-    const audioToggle = document.getElementById('audio-toggle');
-    const pumpStrip = document.getElementById('pump-strip');
-    const pumpLabel = document.getElementById('pump-label');
-    const pumpCountdown = document.getElementById('pump-countdown');
-    const pumpFill = document.getElementById('pump-fill');
-    const sidebarLog = document.getElementById('sidebar-log');
-    const clearLogBtn = document.getElementById('clear-log-btn');
+  <!-- API key settings -->
+  <dialog id="settings-dialog" class="modal" aria-labelledby="settings-title">
+    <div class="modal-inner">
+      <div class="modal-head">
+        <div>
+          <h2 id="settings-title">Connect Gemini</h2>
+          <p>Use your free API key from Google AI Studio. This page needs it to transcribe your voice and write replies.</p>
+        </div>
+        <button id="settings-x" class="modal-x" type="button" aria-label="Close settings">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+      </div>
 
-    let sendMode = 'auto';
-    let phase = 'idle';
-    let lang = 'bn-BD';
-    let audioOn = true;
-    let transcript = '';
-    let energy = 0.08;
-    let targetEnergy = 0.08;
-    let recognition = null;
-    let pumpInterval = null;
-    let hasLogged = true;
+      <form id="settings-form" novalidate>
+        <label class="field-label" for="api-key-input">Gemini API key</label>
+        <div class="key-field">
+          <input id="api-key-input" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your key from Google AI Studio" />
+          <button id="toggle-reveal" class="reveal-btn" type="button" aria-label="Show API key" aria-pressed="false">
+            <svg class="icon" aria-hidden="true"><use id="reveal-icon" href="#i-eye"></use></svg>
+          </button>
+        </div>
+        <div class="field-row">
+          <label class="check-row" for="remember-key">
+            <input id="remember-key" type="checkbox" checked />
+            <span>Keep this key on this device</span>
+          </label>
+          <a class="helper-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Get a free key ↗</a>
+        </div>
 
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, (m) => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
-    }
+        <p class="modal-note" id="storage-note">
+          <strong>Stored only in this browser.</strong> The key is not written into this page or GitHub. If you leave “Keep this key” off, it is removed when you close the tab. Use a free key and do not turn on billing.
+        </p>
+        <p id="settings-error" class="form-error" role="alert" hidden></p>
 
-    function autoScrollSidebar() {
-      requestAnimationFrame(() => {
-        sidebarLog.scrollTop = sidebarLog.scrollHeight;
-      });
-    }
-
-    function prepareSidebar() {
-      if (!hasLogged) {
-        sidebarLog.innerHTML = '';
-        hasLogged = true;
-      }
-    }
-
-    function logUserVoice(text) {
-      prepareSidebar();
-      const row = document.createElement('div');
-      row.className = 'rounded-2xl bg-surface/90 px-3.5 py-2.5 shadow-sm';
-      row.innerHTML = `
-        <div class="text-[10px] font-bold uppercase tracking-wider text-terracotta mb-0.5">You · Voice</div>
-        <div class="text-sm font-medium text-forest leading-snug">${escapeHtml(text)}</div>
-      `;
-      sidebarLog.appendChild(row);
-      autoScrollSidebar();
-    }
-
-    function logAiReply(text) {
-      prepareSidebar();
-      const row = document.createElement('div');
-      row.className = 'rounded-2xl bg-forest/95 text-cream px-3.5 py-2.5 shadow-sm';
-      row.innerHTML = `
-        <div class="text-[10px] font-bold uppercase tracking-wider text-amber mb-0.5">Gemini 2.5 Flash</div>
-        <div class="text-sm leading-snug">${escapeHtml(text)}</div>
-      `;
-      sidebarLog.appendChild(row);
-      autoScrollSidebar();
-    }
-
-    function logWateringCard(label) {
-      prepareSidebar();
-      const id = 'log-pump-' + Date.now();
-      const card = document.createElement('div');
-      card.className = 'rounded-2xl bg-surface border border-terracotta/30 px-3.5 py-3 flex flex-col gap-2 shadow-sm';
-      card.innerHTML = `
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="w-7 h-7 rounded-full bg-terracotta/15 text-terracotta inline-flex items-center justify-center shrink-0">
-              <span class="material-symbols-rounded text-[16px]">water_pump</span>
-            </span>
-            <span class="text-xs font-bold text-forest truncate">${escapeHtml(label)}</span>
+        <div class="modal-actions">
+          <button id="remove-key-btn" class="btn btn-danger" type="button" hidden>Remove key</button>
+          <div class="modal-actions-right">
+            <button id="cancel-settings-btn" class="btn btn-ghost" type="button">Cancel</button>
+            <button id="save-key-btn" class="btn btn-primary" type="submit">Save key</button>
           </div>
-          <span id="${id}-sec" class="text-xs font-bold text-terracotta tabular-nums">10s</span>
         </div>
-        <div class="w-full h-1.5 rounded-full bg-sand overflow-hidden">
-          <div id="${id}-bar" class="h-full w-0 bg-terracotta transition-all duration-1000 linear"></div>
-        </div>
-      `;
-      sidebarLog.appendChild(card);
-      autoScrollSidebar();
+      </form>
+    </div>
+  </dialog>
 
-      let left = 10;
-      const secEl = document.getElementById(`${id}-sec`);
-      const barEl = document.getElementById(`${id}-bar`);
-      const iv = setInterval(() => {
-        left -= 1;
-        barEl.style.width = `${((10 - left) / 10) * 100}%`;
-        if (left > 0) {
-          secEl.textContent = `${left}s`;
-        } else {
-          clearInterval(iv);
-          secEl.textContent = 'Done';
-          secEl.className = 'text-xs font-bold text-olive';
-        }
-      }, 1000);
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="sr-status" class="sr-only" role="status" aria-live="polite"></div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    const $ = (id) => document.getElementById(id);
+
+    const els = {
+      sidebar: $('sidebar'),
+      sidebarBackdrop: $('sidebar-backdrop'),
+      sidebarClose: $('sidebar-close'),
+      menuBtn: $('menu-btn'),
+      feed: $('feed'),
+      emptyState: $('empty-state'),
+      msgCount: $('msg-count'),
+      clearBtn: $('clear-btn'),
+      modeSwitch: $('mode-switch'),
+      modeBtns: Array.from(document.querySelectorAll('.mode-btn')),
+      langPillText: $('lang-pill-text'),
+      langPill: $('lang-pill'),
+      soundBtn: $('sound-btn'),
+      soundIcon: $('sound-icon'),
+      settingsBtn: $('settings-btn'),
+      keyDot: $('key-dot'),
+      errorBanner: $('error-banner'),
+      errorText: $('error-text'),
+      errorSettings: $('error-settings'),
+      errorDismiss: $('error-dismiss'),
+      phaseLabel: $('phase-label'),
+      voiceStage: $('voice-stage'),
+      micBtn: $('mic-btn'),
+      micIcon: $('mic-icon'),
+      captionCard: $('caption-card'),
+      captionSpeaker: $('caption-speaker'),
+      captionChip: $('caption-chip'),
+      captionText: $('caption-text'),
+      setupBtn: $('setup-btn'),
+      composerForm: $('composer-form'),
+      composer: $('composer'),
+      composerHint: $('composer-hint'),
+      sendBtn: $('send-btn'),
+      modelReplyName: $('model-reply-name'),
+      settingsDialog: $('settings-dialog'),
+      settingsForm: $('settings-form'),
+      settingsX: $('settings-x'),
+      apiKeyInput: $('api-key-input'),
+      toggleReveal: $('toggle-reveal'),
+      revealIcon: $('reveal-icon'),
+      rememberKey: $('remember-key'),
+      storageNote: $('storage-note'),
+      settingsError: $('settings-error'),
+      removeKeyBtn: $('remove-key-btn'),
+      cancelSettingsBtn: $('cancel-settings-btn'),
+      saveKeyBtn: $('save-key-btn'),
+      toast: $('toast'),
+      srStatus: $('sr-status'),
+    };
+
+    const KEY_LOCAL = 'digital-gardener.gemini-key.v1';
+    const KEY_SESSION = 'digital-gardener.gemini-key-session.v1';
+    const API_BASE = 'https://generativelanguage.googleapis.com/v1beta';
+    const LIVE_MODEL = 'gemini-transcribe-live-1';
+    const WS_BASE = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent';
+    const REPLY_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash-lite'];
+    const TARGET_RATE = 16000;
+    const CHUNK_SAMPLES = 1600; // 100 ms at 16 kHz
+    const SESSION_ROTATE_MS = 8.5 * 60 * 1000;
+    const BUSY_PHASES = ['connecting', 'thinking', 'speaking'];
+    const SYSTEM_PROMPT = [
+      'You are Digital Gardener, a calm, practical voice assistant for CCJ Section A.',
+      'Always reply in the language and script of the user\'s latest message.',
+      'If the user mixes Bangla and English, reply naturally in the same mix.',
+      'Keep replies short and easy to speak aloud: one to three sentences, plain text only.',
+      'Do not use markdown, bullet lists, headings, or emoji unless the user asks.',
+      'If the request is unclear, ask one short question.',
+    ].join(' ');
+
+    const state = {
+      phase: 'idle',
+      session: false,
+      sendMode: 'auto',
+      audioOn: true,
+      key: '',
+      keyLocation: 'none',
+      detectedLang: '',
+      history: [],
+      finalBuffer: '',
+      interim: '',
+      ws: null,
+      wsReady: false,
+      wsGen: 0,
+      wsEverReady: false,
+      reconnectCount: 0,
+      connectedAt: 0,
+      rotateSoon: false,
+      setupTimer: null,
+      autoTimer: null,
+      rotateTimer: null,
+      stream: null,
+      audioCtx: null,
+      capture: null,
+      pcmPending: new Float32Array(0),
+      replySeq: 0,
+      activeController: null,
+      speechFinish: null,
+      speechWatchdog: null,
+      toastTimer: null,
+      settingsStartAfter: false,
+      settingsReturnFocus: null,
+      sidebarOpen: false,
+    };
+
+    class AppError extends Error {
+      constructor(kind, message) {
+        super(message);
+        this.name = 'AppError';
+        this.kind = kind;
+      }
     }
 
-    clearLogBtn.addEventListener('click', () => {
-      sidebarLog.innerHTML = '<div class="text-xs text-forest/50 py-2">Cleared.</div>';
-      hasLogged = false;
-    });
+    function joinText(a, b) {
+      return [a, b].filter((part) => part && String(part).trim()).join(' ').replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').trim();
+    }
 
-    // Mode toggle (Manual vs Auto)
-    modeBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        sendMode = btn.dataset.mode;
-        const isAuto = sendMode === 'auto';
-        modeThumb.style.transform = isAuto ? 'translateX(100%)' : 'translateX(0%)';
-        modeBtns.forEach((b) => {
-          const active = b.dataset.mode === sendMode;
-          b.setAttribute('aria-selected', String(active));
-          b.className = `mode-btn relative z-10 px-5 py-2 rounded-full text-sm font-semibold transition-colors cursor-pointer ${
-            active ? 'text-cream' : 'text-forest/70'
-          }`;
+    function shortModel(model) {
+      return String(model || '').replace(/^models\//, '');
+    }
+
+    function formatTime(date = new Date()) {
+      try {
+        return new Intl.DateTimeFormat([], { hour: '2-digit', minute: '2-digit' }).format(date);
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function announce(text) {
+      if (!text) return;
+      els.srStatus.textContent = '';
+      setTimeout(() => { els.srStatus.textContent = text; }, 20);
+    }
+
+    function showToast(message, duration = 2600) {
+      clearTimeout(state.toastTimer);
+      els.toast.textContent = message;
+      els.toast.classList.add('show');
+      state.toastTimer = setTimeout(() => els.toast.classList.remove('show'), duration);
+    }
+
+    function showError(message) {
+      els.errorText.textContent = message;
+      els.errorBanner.hidden = false;
+    }
+
+    function clearError() {
+      els.errorBanner.hidden = true;
+      els.errorText.textContent = '';
+    }
+
+    /* ---------- API key storage ---------- */
+    function readStoredKey() {
+      let local = '';
+      let session = '';
+      try { local = localStorage.getItem(KEY_LOCAL) || ''; } catch (_) {}
+      try { session = sessionStorage.getItem(KEY_SESSION) || ''; } catch (_) {}
+      state.key = (local || session || '').trim();
+      state.keyLocation = local ? 'local' : session ? 'session' : 'none';
+      return state.key;
+    }
+
+    function persistKey(key, remember) {
+      try { localStorage.removeItem(KEY_LOCAL); } catch (_) {}
+      try { sessionStorage.removeItem(KEY_SESSION); } catch (_) {}
+      let stored = false;
+      try {
+        (remember ? localStorage : sessionStorage).setItem(remember ? KEY_LOCAL : KEY_SESSION, key);
+        stored = true;
+      } catch (_) {
+        stored = false;
+      }
+      state.key = key;
+      state.keyLocation = stored ? (remember ? 'local' : 'session') : 'memory';
+    }
+
+    function forgetStoredKey() {
+      try { localStorage.removeItem(KEY_LOCAL); } catch (_) {}
+      try { sessionStorage.removeItem(KEY_SESSION); } catch (_) {}
+      state.key = '';
+      state.keyLocation = 'none';
+    }
+
+    function updateKeyUi() {
+      const hasKey = Boolean(state.key);
+      els.setupBtn.hidden = hasKey;
+      els.keyDot.hidden = hasKey;
+      updatePhaseUi();
+      updateComposer();
+    }
+
+    async function validateKey(key) {
+      let response;
+      try {
+        response = await fetch(`${API_BASE}/models/${LIVE_MODEL}`, {
+          method: 'GET',
+          headers: { 'x-goog-api-key': key },
+          cache: 'no-store',
         });
-        syncManualSend();
-      });
-    });
-
-    langToggle.addEventListener('click', () => {
-      lang = lang === 'bn-BD' ? 'en-US' : 'bn-BD';
-      langToggle.textContent = lang === 'bn-BD' ? 'বাংলা · EN' : 'EN · বাংলা';
-      if (recognition) recognition.lang = lang;
-    });
-
-    audioToggle.addEventListener('click', () => {
-      audioOn = !audioOn;
-      audioToggle.setAttribute('aria-pressed', String(audioOn));
-      audioToggle.querySelector('.material-symbols-rounded').textContent = audioOn ? 'volume_up' : 'volume_off';
-      if (!audioOn) speechSynthesis.cancel();
-    });
-
-    function syncManualSend() {
-      const show = sendMode === 'manual' && phase === 'listening' && transcript.trim().length > 0;
-      manualSendBtn.classList.toggle('hidden', !show);
-      manualSendBtn.classList.toggle('inline-flex', show);
+      } catch (_) {
+        throw new AppError('network', 'Could not reach Google. Check your internet connection and try again.');
+      }
+      if (response.ok || response.status === 404 || response.status === 429) return;
+      if (response.status === 400 || response.status === 401 || response.status === 403) {
+        throw new AppError('key', 'Google rejected this key. Copy it again from Google AI Studio and paste the full key.');
+      }
+      throw new AppError('api', 'Google could not check the key right now. Try again in a moment.');
     }
 
-    // Organic flowing wave around center mic
-    function renderWave(now) {
-      const w = canvas.width;
-      const h = canvas.height;
-      const cx = w / 2;
-      const cy = h / 2;
-      ctx.clearRect(0, 0, w, h);
+    /* ---------- Phase and captions ---------- */
+    function setPhase(next) {
+      state.phase = next;
+      document.body.dataset.phase = next;
+      if (next !== 'listening') {
+        state.interim = '';
+        state.pcmPending = new Float32Array(0);
+        els.voiceStage.style.setProperty('--energy', '0');
+      }
+      updatePhaseUi();
+      updateComposer();
+    }
 
-      energy += (targetEnergy - energy) * 0.1;
+    function updatePhaseUi() {
+      const labels = {
+        idle: state.key ? 'Ready' : 'Setup needed',
+        connecting: 'Connecting…',
+        listening: 'Listening',
+        thinking: 'Thinking…',
+        speaking: 'Speaking',
+      };
+      els.phaseLabel.textContent = labels[state.phase] || 'Ready';
+      els.micBtn.setAttribute('aria-pressed', String(state.session));
+      els.micBtn.setAttribute('aria-label', state.session ? 'Stop voice session' : 'Start voice session');
+      els.micIcon.setAttribute('href', state.session ? '#i-stop' : '#i-mic');
+    }
 
-      const rings = [
-        { base: 146, amp: 24 * energy, color: 'rgba(96, 108, 56, 0.22)', speed: 0.0022, freq: 4 },
-        { base: 168, amp: 34 * energy, color: 'rgba(221, 161, 94, 0.28)', speed: -0.0017, freq: 5 },
-        { base: 192, amp: 28 * energy, color: phase === 'speaking' ? 'rgba(40, 54, 24, 0.20)' : 'rgba(188, 108, 37, 0.18)', speed: 0.0013, freq: 6 },
-      ];
+    function setCaption(kind, text, opts = {}) {
+      const card = els.captionCard;
+      card.dataset.kind = kind;
+      let speaker = 'Live captions';
+      let chip = '';
+      if (kind === 'user') {
+        speaker = opts.interim ? 'You · live' : 'You';
+        chip = state.detectedLang ? languageShort(state.detectedLang) : 'Auto-detect';
+      } else if (kind === 'assistant') {
+        speaker = 'Gemini';
+        chip = shortModel(opts.model || state.currentReplyModel || REPLY_MODELS[0]);
+      } else if (kind === 'error') {
+        speaker = 'Connection';
+      } else if (kind === 'setup') {
+        speaker = 'Setup';
+      }
+      els.captionSpeaker.textContent = speaker;
+      els.captionChip.textContent = chip;
+      els.captionChip.hidden = !chip;
+      els.captionText.textContent = text;
+      els.captionText.classList.toggle('is-placeholder', Boolean(opts.placeholder));
+      if (opts.scroll !== false) els.captionText.scrollTop = els.captionText.scrollHeight;
+    }
 
-      rings.forEach((r) => {
-        ctx.beginPath();
-        const steps = 120;
-        for (let i = 0; i <= steps; i++) {
-          const angle = (i / steps) * Math.PI * 2;
-          const ripple =
-            Math.sin(angle * r.freq + now * r.speed) * r.amp +
-            Math.cos(angle * (r.freq + 2) - now * r.speed * 1.4) * (r.amp * 0.45);
-          const rad = r.base + ripple;
-          const x = cx + Math.cos(angle) * rad;
-          const y = cy + Math.sin(angle) * rad;
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
+    function showIdleCaption() {
+      if (!state.key) {
+        setCaption('setup', 'Add your free Gemini API key to start. It stays in this browser.', { placeholder: true });
+      } else {
+        setCaption('idle', 'Tap the mic and speak in Bangla, English, or any other language. Your words appear here as you talk.', { placeholder: true });
+      }
+    }
+
+    function showListeningPlaceholder() {
+      setCaption('user', 'Listening… speak now.', { placeholder: true });
+    }
+
+    function renderUserCaption() {
+      const combined = joinText(state.finalBuffer, state.interim);
+      if (!combined) {
+        showListeningPlaceholder();
+        return;
+      }
+      setCaption('user', combined, { interim: Boolean(state.interim), placeholder: false });
+    }
+
+    function languageShort(code) {
+      if (!code) return 'Auto-detect';
+      const base = String(code).toLowerCase().split(/[-_]/)[0];
+      const native = {
+        bn: 'বাংলা', en: 'English', hi: 'हिन्दी', ur: 'اردو', ar: 'العربية', es: 'Español',
+        fr: 'Français', de: 'Deutsch', zh: '中文', ja: '日本語', ko: '한국어', pt: 'Português',
+        ru: 'Русский', ta: 'தமிழ்', te: 'తెలుగు', mr: 'मराठी', gu: 'ગુજરાતી', pa: 'ਪੰਜਾਬੀ',
+      };
+      if (native[base]) return native[base];
+      try {
+        const names = new Intl.DisplayNames(['en'], { type: 'language' });
+        return names.of(base) || base.toUpperCase();
+      } catch (_) {
+        return base.toUpperCase();
+      }
+    }
+
+    function updateLanguageUi() {
+      const label = state.detectedLang ? languageShort(state.detectedLang) : 'Auto language';
+      els.langPillText.textContent = state.detectedLang ? `Auto · ${label}` : 'Auto language';
+      els.langPill.title = state.detectedLang
+        ? `Automatic language detection. Last detected: ${label} (${state.detectedLang})`
+        : 'Automatic language detection';
+    }
+
+    /* ---------- Composer ---------- */
+    function autoGrowComposer() {
+      els.composer.style.height = 'auto';
+      els.composer.style.height = `${Math.min(els.composer.scrollHeight, 132)}px`;
+    }
+
+    function updateComposer() {
+      const busy = BUSY_PHASES.includes(state.phase);
+      const hasText = els.composer.value.trim().length > 0;
+      els.sendBtn.disabled = busy || !hasText;
+      const hasMessages = Boolean(els.feed.querySelector('.msg'));
+      els.clearBtn.disabled = busy || !hasMessages;
+
+      let hint = '';
+      if (state.phase === 'connecting') hint = 'Connecting to Gemini Live…';
+      else if (state.phase === 'thinking') hint = 'Gemini is thinking…';
+      else if (state.phase === 'speaking') hint = 'Gemini is speaking. Tap the mic to stop.';
+      else if (state.sendMode === 'manual') hint = 'Voice text is added here. Edit it, then press Send.';
+      else hint = 'Auto send is on. Your speech is sent when you pause. You can also type here.';
+      els.composerHint.textContent = hint;
+      els.composer.setAttribute('placeholder', state.sendMode === 'manual' ? 'Your spoken words appear here…' : 'Or type a message here…');
+    }
+
+    function appendToDraft(text) {
+      const piece = String(text || '').trim();
+      if (!piece) return;
+      const current = els.composer.value.replace(/\s+$/, '');
+      els.composer.value = current ? `${current} ${piece}` : piece;
+      autoGrowComposer();
+      updateComposer();
+    }
+
+    /* ---------- Sidebar messages ---------- */
+    function updateMessageCount() {
+      const count = state.history.filter((m) => m.role === 'user').length;
+      els.msgCount.textContent = String(count);
+      els.msgCount.setAttribute('aria-label', `${count} ${count === 1 ? 'message' : 'messages'}`);
+    }
+
+    function scrollFeed(force = false) {
+      requestAnimationFrame(() => {
+        const nearBottom = els.feed.scrollHeight - els.feed.scrollTop - els.feed.clientHeight < 120;
+        if (force || nearBottom) els.feed.scrollTop = els.feed.scrollHeight;
+      });
+    }
+
+    function addMessage(role, text, opts = {}) {
+      els.emptyState.hidden = true;
+      const article = document.createElement('article');
+      article.className = `msg msg-${role}${opts.pending ? ' is-pending' : ''}`;
+
+      const head = document.createElement('div');
+      head.className = 'msg-head';
+      const roleEl = document.createElement('span');
+      roleEl.className = 'msg-role';
+      roleEl.textContent = opts.pending ? 'Gemini · thinking' : role === 'assistant' ? 'Gemini' : role === 'system' ? 'Notice' : 'You';
+      const timeEl = document.createElement('span');
+      timeEl.className = 'msg-time';
+      timeEl.textContent = formatTime();
+      head.append(roleEl, timeEl);
+
+      const body = document.createElement('div');
+      body.className = 'msg-body';
+      body.textContent = text;
+
+      article.append(head, body);
+      els.feed.appendChild(article);
+      updateMessageCount();
+      updateComposer();
+      scrollFeed(true);
+      return { article, body, roleEl, timeEl };
+    }
+
+    function updatePendingBubble(bubble, text) {
+      if (!bubble) return;
+      bubble.body.textContent = text;
+      scrollFeed(false);
+    }
+
+    function finalizeBubble(bubble, text, model) {
+      if (!bubble) return;
+      bubble.article.classList.remove('is-pending');
+      bubble.roleEl.textContent = 'Gemini';
+      bubble.roleEl.title = shortModel(model);
+      bubble.body.textContent = text;
+      scrollFeed(false);
+    }
+
+    function removeBubble(bubble) {
+      if (bubble && bubble.article && bubble.article.parentNode) bubble.article.remove();
+      updateComposer();
+    }
+
+    function clearConversation() {
+      if (BUSY_PHASES.includes(state.phase)) return;
+      els.feed.querySelectorAll('.msg').forEach((node) => node.remove());
+      els.emptyState.hidden = false;
+      state.history = [];
+      state.finalBuffer = '';
+      state.interim = '';
+      state.detectedLang = '';
+      updateLanguageUi();
+      updateMessageCount();
+      updateComposer();
+      if (state.phase === 'listening') showListeningPlaceholder();
+      else if (state.phase === 'idle') showIdleCaption();
+      els.feed.scrollTop = 0;
+      showToast('Conversation cleared');
+    }
+
+    /* ---------- Settings dialog ---------- */
+    function setSettingsError(message) {
+      if (!message) {
+        els.settingsError.hidden = true;
+        els.settingsError.textContent = '';
+        return;
+      }
+      els.settingsError.textContent = message;
+      els.settingsError.hidden = false;
+    }
+
+    function openSettings(startAfterSave = false) {
+      if (state.settingsDialog && els.settingsDialog.open) return;
+      state.settingsStartAfter = Boolean(startAfterSave);
+      state.settingsReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      setSettingsError('');
+      els.apiKeyInput.value = state.key;
+      els.apiKeyInput.type = 'password';
+      els.toggleReveal.setAttribute('aria-pressed', 'false');
+      els.toggleReveal.setAttribute('aria-label', 'Show API key');
+      els.revealIcon.setAttribute('href', '#i-eye');
+      els.rememberKey.checked = state.keyLocation !== 'session';
+      els.removeKeyBtn.hidden = !state.key;
+      els.saveKeyBtn.disabled = false;
+      els.saveKeyBtn.textContent = 'Save key';
+      closeSidebar();
+      if (typeof els.settingsDialog.showModal === 'function') els.settingsDialog.showModal();
+      else els.settingsDialog.setAttribute('open', '');
+      setTimeout(() => els.apiKeyInput.focus(), 30);
+    }
+
+    function closeSettings() {
+      state.settingsStartAfter = false;
+      if (els.settingsDialog.open) els.settingsDialog.close();
+      else els.settingsDialog.removeAttribute('open');
+      const target = state.settingsReturnFocus;
+      state.settingsReturnFocus = null;
+      if (target && document.contains(target)) {
+        try { target.focus(); } catch (_) {}
+      }
+    }
+
+    async function handleSaveKey(event) {
+      event.preventDefault();
+      setSettingsError('');
+      const key = els.apiKeyInput.value.trim();
+      if (!key) {
+        setSettingsError('Paste your Gemini API key first.');
+        els.apiKeyInput.focus();
+        return;
+      }
+      if (/\s/.test(key)) {
+        setSettingsError('The key contains a space. Copy it again from Google AI Studio.');
+        els.apiKeyInput.focus();
+        return;
+      }
+      els.saveKeyBtn.disabled = true;
+      els.saveKeyBtn.textContent = 'Checking…';
+      try {
+        await validateKey(key);
+        if (state.session) stopSession();
+        persistKey(key, els.rememberKey.checked);
+        els.saveKeyBtn.disabled = false;
+        els.saveKeyBtn.textContent = 'Save key';
+        updateKeyUi();
+        if (state.phase === 'idle') showIdleCaption();
+        const startNow = state.settingsStartAfter;
+        closeSettings();
+        showToast(els.rememberKey.checked ? 'API key saved in this browser' : 'API key saved for this tab');
+        if (startNow) startSession();
+      } catch (error) {
+        els.saveKeyBtn.disabled = false;
+        els.saveKeyBtn.textContent = 'Save key';
+        setSettingsError(error instanceof AppError ? error.message : 'Could not save the key. Try again.');
+      }
+    }
+
+    function handleRemoveKey() {
+      if (state.session) stopSession();
+      forgetStoredKey();
+      els.apiKeyInput.value = '';
+      els.removeKeyBtn.hidden = true;
+      updateKeyUi();
+      closeSettings();
+      if (state.phase === 'idle') showIdleCaption();
+      showToast('API key removed from this browser');
+    }
+
+    /* ---------- Mobile sidebar ---------- */
+    function isDesktopLayout() {
+      return window.matchMedia('(min-width: 961px)').matches;
+    }
+
+    function syncSidebarA11y() {
+      const desktop = isDesktopLayout();
+      const visible = desktop || state.sidebarOpen;
+      els.sidebar.inert = !visible;
+      els.sidebar.setAttribute('aria-hidden', String(!visible));
+      els.menuBtn.setAttribute('aria-expanded', String(state.sidebarOpen));
+      els.sidebarBackdrop.classList.toggle('show', state.sidebarOpen && !desktop);
+      els.sidebarBackdrop.setAttribute('aria-hidden', String(!(state.sidebarOpen && !desktop)));
+    }
+
+    function openSidebar() {
+      if (isDesktopLayout()) return;
+      state.sidebarOpen = true;
+      els.sidebar.classList.add('open');
+      syncSidebarA11y();
+      setTimeout(() => els.sidebarClose.focus(), 60);
+    }
+
+    function closeSidebar() {
+      if (!state.sidebarOpen && !els.sidebar.classList.contains('open')) {
+        syncSidebarA11y();
+        return;
+      }
+      state.sidebarOpen = false;
+      els.sidebar.classList.remove('open');
+      syncSidebarA11y();
+      if (!isDesktopLayout() && document.activeElement && els.sidebar.contains(document.activeElement)) {
+        try { els.menuBtn.focus(); } catch (_) {}
+      }
+    }
+    /* ---------- Send mode ---------- */
+    function setSendMode(mode) {
+      if (!['manual', 'auto'].includes(mode) || mode === state.sendMode) return;
+      clearTimeout(state.autoTimer);
+      state.autoTimer = null;
+      const previous = state.sendMode;
+      state.sendMode = mode;
+      els.modeSwitch.dataset.mode = mode;
+      els.modeBtns.forEach((button) => {
+        const active = button.dataset.mode === mode;
+        button.setAttribute('aria-selected', String(active));
+        button.tabIndex = active ? 0 : -1;
+      });
+      if (previous === 'auto' && mode === 'manual' && state.phase === 'listening' && state.finalBuffer.trim()) {
+        appendToDraft(state.finalBuffer.trim());
+        state.finalBuffer = '';
+      }
+      updateComposer();
+      announce(mode === 'auto' ? 'Auto send is on.' : 'Manual send is on.');
+    }
+
+    function scheduleAutoSend(delay) {
+      clearTimeout(state.autoTimer);
+      state.autoTimer = setTimeout(() => {
+        state.autoTimer = null;
+        if (state.sendMode !== 'auto' || state.phase !== 'listening') return;
+        const text = state.finalBuffer.trim();
+        if (!text) return;
+        sendMessage(text, 'voice');
+      }, delay);
+    }
+
+    /* ---------- Audio capture and PCM streaming ---------- */
+    function downsampleBuffer(input, inputRate, outputRate) {
+      if (!inputRate || inputRate === outputRate) return input;
+      const ratio = inputRate / outputRate;
+      const outLength = Math.floor(input.length / ratio);
+      const output = new Float32Array(outLength);
+      let offset = 0;
+      for (let i = 0; i < outLength; i += 1) {
+        const next = Math.min(input.length, Math.round((i + 1) * ratio));
+        let sum = 0;
+        let count = 0;
+        for (let j = offset; j < next; j += 1) {
+          sum += input[j];
+          count += 1;
         }
-        ctx.closePath();
-        ctx.fillStyle = r.color;
-        ctx.fill();
+        output[i] = count ? sum / count : 0;
+        offset = next;
+      }
+      return output;
+    }
+
+    function sendPcmChunk(samples) {
+      const ws = state.ws;
+      if (!ws || ws.readyState !== WebSocket.OPEN || !state.wsReady) return;
+      if (ws.bufferedAmount > 256 * 1024) return;
+      const pcm16 = new Int16Array(samples.length);
+      for (let i = 0; i < samples.length; i += 1) {
+        const value = Math.max(-1, Math.min(1, samples[i]));
+        pcm16[i] = value < 0 ? Math.round(value * 0x8000) : Math.round(value * 0x7fff);
+      }
+      const bytes = new Uint8Array(pcm16.buffer);
+      let binary = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      }
+      try {
+        ws.send(JSON.stringify({
+          realtimeInput: {
+            audio: {
+              data: btoa(binary),
+              mimeType: 'audio/pcm;rate=16000',
+            },
+          },
+        }));
+      } catch (_) {}
+    }
+
+    function onAudioProcess(event) {
+      if (!state.session || state.phase !== 'listening' || !state.wsReady) return;
+      const input = event.inputBuffer.getChannelData(0);
+      if (!input || !input.length) return;
+
+      let sum = 0;
+      for (let i = 0; i < input.length; i += 2) sum += input[i] * input[i];
+      const rms = Math.sqrt(sum / Math.ceil(input.length / 2));
+      const target = Math.min(1, rms * 7);
+      state.energy = (state.energy || 0) * 0.78 + target * 0.22;
+      els.voiceStage.style.setProperty('--energy', state.energy.toFixed(3));
+
+      const downsampled = downsampleBuffer(input, event.inputBuffer.sampleRate || TARGET_RATE, TARGET_RATE);
+      if (!downsampled.length) return;
+      const merged = new Float32Array(state.pcmPending.length + downsampled.length);
+      merged.set(state.pcmPending);
+      merged.set(downsampled, state.pcmPending.length);
+      state.pcmPending = merged;
+
+      while (state.pcmPending.length >= CHUNK_SAMPLES) {
+        const chunk = state.pcmPending.subarray(0, CHUNK_SAMPLES);
+        state.pcmPending = state.pcmPending.slice(CHUNK_SAMPLES);
+        sendPcmChunk(chunk);
+      }
+    }
+
+    function ensureCapture() {
+      if (state.capture || !state.stream || !state.audioCtx) return;
+      try {
+        const source = state.audioCtx.createMediaStreamSource(state.stream);
+        const processor = state.audioCtx.createScriptProcessor(4096, 1, 1);
+        const sink = state.audioCtx.createGain();
+        sink.gain.value = 0;
+        source.connect(processor);
+        processor.connect(sink);
+        sink.connect(state.audioCtx.destination);
+        processor.onaudioprocess = onAudioProcess;
+        state.capture = { source, processor, sink };
+      } catch (_) {
+        showToast('Audio capture could not start. Try Chrome or Edge.');
+      }
+    }
+
+    function stopCapture() {
+      const capture = state.capture;
+      state.capture = null;
+      if (!capture) return;
+      try { capture.processor.onaudioprocess = null; } catch (_) {}
+      try { capture.source.disconnect(); } catch (_) {}
+      try { capture.processor.disconnect(); } catch (_) {}
+      try { capture.sink.disconnect(); } catch (_) {}
+    }
+
+    function cleanupAudio() {
+      stopCapture();
+      if (state.stream) {
+        try { state.stream.getTracks().forEach((track) => track.stop()); } catch (_) {}
+        state.stream = null;
+      }
+      if (state.audioCtx) {
+        const ctx = state.audioCtx;
+        state.audioCtx = null;
+        try { ctx.close(); } catch (_) {}
+      }
+      state.pcmPending = new Float32Array(0);
+      state.energy = 0;
+      els.voiceStage.style.setProperty('--energy', '0');
+    }
+
+    function unlockSpeech() {
+      if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance !== 'function') return;
+      try {
+        if (speechSynthesis.speaking || speechSynthesis.pending) return;
+        const warmup = new SpeechSynthesisUtterance(' ');
+        warmup.volume = 0;
+        speechSynthesis.speak(warmup);
+      } catch (_) {}
+    }
+
+    /* ---------- Gemini Live transcription socket ---------- */
+    function detachSocket() {
+      clearTimeout(state.setupTimer);
+      state.setupTimer = null;
+      const ws = state.ws;
+      state.ws = null;
+      state.wsReady = false;
+      if (!ws) return;
+      ws.onopen = null;
+      ws.onmessage = null;
+      ws.onerror = null;
+      ws.onclose = null;
+      try { ws.close(1000, 'client'); } catch (_) {}
+    }
+
+    function connectLive() {
+      if (!state.session) return;
+      detachSocket();
+      state.rotateSoon = false;
+      const generation = ++state.wsGen;
+      let ws;
+      try {
+        ws = new WebSocket(`${WS_BASE}?key=${encodeURIComponent(state.key)}`);
+      } catch (_) {
+        handleLiveDrop('Could not open the live connection. Check your internet connection and try again.');
+        return;
+      }
+      ws.binaryType = 'arraybuffer';
+      state.ws = ws;
+      state.wsReady = false;
+
+      state.setupTimer = setTimeout(() => {
+        if (generation === state.wsGen && state.ws && !state.wsReady) {
+          handleLiveDrop('Gemini Live did not answer in time. Check your API key in Settings and your internet connection, then try again.');
+        }
+      }, 12000);
+
+      ws.onopen = () => {
+        if (generation !== state.wsGen) return;
+        try {
+          ws.send(JSON.stringify({
+            setup: {
+              model: `models/${LIVE_MODEL}`,
+              generationConfig: { responseModalities: ['TEXT'] },
+              inputAudioTranscription: { languageCodes: [], mode: 'VERBATIM' },
+            },
+          }));
+        } catch (_) {
+          handleLiveDrop('Could not start the live transcription session.');
+        }
+      };
+
+      ws.onmessage = async (event) => {
+        if (generation !== state.wsGen) return;
+        let raw;
+        try {
+          raw = typeof event.data === 'string' ? event.data : await event.data.text();
+        } catch (_) {
+          return;
+        }
+        if (generation !== state.wsGen) return;
+        let message;
+        try { message = JSON.parse(raw); } catch (_) { return; }
+        if (generation !== state.wsGen) return;
+        handleLiveMessage(message);
+      };
+
+      ws.onerror = () => {};
+
+      ws.onclose = (event) => {
+        if (generation !== state.wsGen) return;
+        const rejected = event && event.code === 1008;
+        handleLiveDrop(rejected
+          ? 'Gemini Live rejected the connection. Open Settings and check your API key.'
+          : 'Could not keep the live connection open. Check your API key in Settings and your internet connection, then try again.');
+      };
+    }
+
+    function handleLiveMessage(message) {
+      if (!message || typeof message !== 'object') return;
+
+      if (message.setupComplete || message.setup_complete) {
+        onLiveReady();
+        return;
+      }
+
+      if (message.goAway || message.go_away) {
+        state.rotateSoon = true;
+        if (state.phase === 'listening') {
+          clearTimeout(state.rotateTimer);
+          state.rotateTimer = setTimeout(() => {
+            if (state.session && state.phase === 'listening') {
+              setPhase('connecting');
+              connectLive();
+            }
+          }, 1200);
+        }
+        return;
+      }
+
+      const content = message.serverContent || message.server_content;
+      if (!content) return;
+
+      const interim = content.interimInputTranscription || content.interim_input_transcription;
+      const final = content.inputTranscription || content.input_transcription;
+      const turnComplete = content.turnComplete || content.turn_complete;
+
+      if (interim && state.phase === 'listening') {
+        state.interim = typeof interim.text === 'string' ? interim.text : '';
+        renderUserCaption();
+      }
+
+      if (final && state.phase === 'listening') {
+        const text = typeof final.text === 'string' ? final.text : '';
+        const languageCode = final.languageCode || final.language_code || '';
+        if (languageCode) {
+          state.detectedLang = languageCode;
+          updateLanguageUi();
+        }
+        if (text.trim()) {
+          state.interim = '';
+          state.finalBuffer = joinText(state.finalBuffer, text.trim());
+          renderUserCaption();
+          if (state.sendMode === 'auto') scheduleAutoSend(850);
+          else appendToDraft(text);
+        }
+      }
+
+      if (turnComplete && state.phase === 'listening' && state.sendMode === 'auto' && state.finalBuffer.trim()) {
+        scheduleAutoSend(90);
+      }
+    }
+
+    function onLiveReady() {
+      clearTimeout(state.setupTimer);
+      state.setupTimer = null;
+      state.wsReady = true;
+      state.wsEverReady = true;
+      state.connectedAt = Date.now();
+      state.rotateSoon = false;
+      state.needReconnect = false;
+      ensureCapture();
+      state.pcmPending = new Float32Array(0);
+      setPhase('listening');
+      showListeningPlaceholder();
+      announce('Listening. Speak now.');
+      if (state.sendMode === 'auto' && state.finalBuffer.trim()) scheduleAutoSend(450);
+    }
+
+    function handleLiveDrop(message) {
+      clearTimeout(state.setupTimer);
+      state.setupTimer = null;
+
+      if (!state.session) {
+        detachSocket();
+        return;
+      }
+
+      if (state.phase === 'thinking' || state.phase === 'speaking') {
+        state.needReconnect = true;
+        detachSocket();
+        return;
+      }
+
+      const canRetry = state.wsEverReady && state.reconnectCount < 2;
+
+      detachSocket();
+
+      if (canRetry) {
+        state.reconnectCount += 1;
+        setPhase('connecting');
+        announce('Reconnecting.');
+        showToast('Reconnecting to Gemini Live…');
+        const delay = 700 * state.reconnectCount;
+        setTimeout(() => {
+          if (state.session && state.phase === 'connecting') connectLive();
+        }, delay);
+        return;
+      }
+
+      stopSession({
+        error: message || 'Could not connect to Gemini Live. Check your API key and internet connection, then try again.',
       });
-
-      requestAnimationFrame(renderWave);
     }
-    requestAnimationFrame(renderWave);
 
-    function clearPreviousTurn() {
-      speechSynthesis.cancel();
-      if (pumpInterval) {
-        clearInterval(pumpInterval);
-        pumpInterval = null;
+    function resumeListening() {
+      if (!state.session) {
+        setPhase('idle');
+        return;
       }
-      pumpStrip.classList.add('hidden');
-      pumpStrip.classList.remove('flex');
-      sentPill.classList.add('hidden');
-      sentPill.textContent = '';
-      transcript = '';
+      state.finalBuffer = '';
+      state.interim = '';
+      state.pcmPending = new Float32Array(0);
+      const socketUsable = state.ws && state.ws.readyState === WebSocket.OPEN && state.wsReady;
+      if (!socketUsable || state.rotateSoon || state.needReconnect) {
+        state.needReconnect = false;
+        setPhase('connecting');
+        connectLive();
+        return;
+      }
+      setPhase('listening');
+      showListeningPlaceholder();
+      announce('Listening.');
     }
 
-    function startListening() {
-      clearPreviousTurn();
-      phase = 'listening';
-      targetEnergy = 0.85;
-      micBtn.classList.remove('mic-idle', 'bg-forest');
-      micBtn.classList.add('bg-terracotta');
-      micBtn.setAttribute('aria-pressed', 'true');
-      micIcon.textContent = 'graphic_eq';
-      stageCaption.textContent = 'শুনছি... কথা বলুন';
-      stateLabel.textContent = 'Gemini 2.5 Flash Live · Listening';
-      syncManualSend();
+    function maybeRotateSession() {
+      if (!state.session || state.phase !== 'listening' || !state.wsReady) return;
+      if (Date.now() - state.connectedAt > SESSION_ROTATE_MS) {
+        setPhase('connecting');
+        connectLive();
+      }
+    }
 
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (SpeechRec) {
-        recognition = new SpeechRec();
-        recognition.lang = lang;
-        recognition.interimResults = true;
-        recognition.continuous = false;
+    /* ---------- Start and stop ---------- */
+    async function startSession() {
+      if (state.session) return;
+      if (!state.key) {
+        openSettings(true);
+        return;
+      }
+      if (!window.isSecureContext) {
+        showError('Microphone access needs a secure HTTPS page. Open the GitHub Pages link or run this file on localhost.');
+        return;
+      }
+      if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+        showError('This browser cannot record from a microphone. Use a recent version of Chrome, Edge, or Safari.');
+        return;
+      }
+      if (typeof window.AudioContext !== 'function' && typeof window.webkitAudioContext !== 'function') {
+        showError('This browser cannot process live audio. Use a recent version of Chrome, Edge, or Safari.');
+        return;
+      }
 
-        recognition.onresult = (e) => {
-          let text = '';
-          for (let i = e.resultIndex; i < e.results.length; i++) {
-            text += e.results[i][0].transcript;
-          }
-          transcript = text.trim();
-          stageCaption.textContent = transcript || 'শুনছি...';
-          targetEnergy = 0.65 + Math.min(0.65, transcript.length * 0.015);
-          syncManualSend();
+      clearError();
+      closeSidebar();
+      state.session = true;
+      state.wsEverReady = false;
+      state.reconnectCount = 0;
+      state.connectedAt = 0;
+      state.rotateSoon = false;
+      state.needReconnect = false;
+      state.energy = 0;
+      state.finalBuffer = '';
+      state.interim = '';
+      els.voiceStage.style.setProperty('--energy', '0');
+      setPhase('connecting');
+      setCaption('idle', 'Connecting to Gemini Live…', { placeholder: true });
+      announce('Connecting to Gemini Live.');
 
-          const last = e.results[e.results.length - 1];
-          if (last.isFinal && sendMode === 'auto' && transcript) {
-            sendPrompt(transcript);
-          }
-        };
+      // These calls run inside the tap/click, so browsers allow audio playback later.
+      unlockSpeech();
+      try {
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        state.audioCtx = new AudioCtor();
+        if (state.audioCtx.state === 'suspended') {
+          try { await state.audioCtx.resume(); } catch (_) {}
+        }
+      } catch (_) {
+        state.session = false;
+        cleanupAudio();
+        setPhase('idle');
+        const message = 'Could not start audio on this browser. Tap the mic again, or try Chrome or Edge.';
+        showError(message);
+        setCaption('error', message);
+        return;
+      }
 
-        recognition.onerror = () => {
-          if (!transcript) {
-            stageCaption.textContent = 'মাইক পাওয়া যায়নি — আবার ট্যাপ করুন';
-            resetToIdle();
-          }
-        };
+      try {
+        state.stream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+          video: false,
+        });
+      } catch (error) {
+        state.session = false;
+        cleanupAudio();
+        setPhase('idle');
+        const name = error && error.name ? error.name : '';
+        let message = 'Could not open the microphone. Check browser permissions and try again.';
+        if (name === 'NotAllowedError' || name === 'SecurityError') {
+          message = 'Microphone access is blocked. Allow microphone access for this page in your browser, then tap the mic again.';
+        } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+          message = 'No microphone was found. Connect a microphone, then try again.';
+        } else if (name === 'NotReadableError' || name === 'TrackStartError') {
+          message = 'The microphone is busy in another app. Close that app, then try again.';
+        }
+        showError(message);
+        setCaption('error', message);
+        announce('Microphone could not start.');
+        return;
+      }
 
-        recognition.onend = () => {
-          if (phase === 'listening') {
-            if (sendMode === 'auto' && transcript) sendPrompt(transcript);
-            else if (!transcript) resetToIdle('কথা বলতে মাইকে ট্যাপ করুন');
-          }
-        };
+      if (!state.session) {
+        cleanupAudio();
+        return;
+      }
+      connectLive();
+    }
 
-        recognition.start();
+    function stopSession(options = {}) {
+      state.session = false;
+      state.needReconnect = false;
+      state.rotateSoon = false;
+      clearTimeout(state.setupTimer);
+      clearTimeout(state.autoTimer);
+      clearTimeout(state.rotateTimer);
+      state.setupTimer = null;
+      state.autoTimer = null;
+      state.rotateTimer = null;
+
+      state.replySeq += 1;
+      if (state.activeController) {
+        try { state.activeController.abort(); } catch (_) {}
+        state.activeController = null;
+      }
+      cancelSpeech();
+      detachSocket();
+      cleanupAudio();
+      state.finalBuffer = '';
+      state.interim = '';
+      state.pcmPending = new Float32Array(0);
+      setPhase('idle');
+      if (options.error) {
+        showError(options.error);
+        setCaption('error', options.error, { placeholder: false });
+        announce('Voice session stopped with an error.');
       } else {
-        const demo = 'শুকনো গাছে পানি দাও';
-        let idx = 0;
-        const typeTimer = setInterval(() => {
-          if (phase !== 'listening') return clearInterval(typeTimer);
-          idx += 1;
-          transcript = demo.slice(0, idx);
-          stageCaption.textContent = transcript;
-          syncManualSend();
-          if (idx >= demo.length) {
-            clearInterval(typeTimer);
-            if (sendMode === 'auto') sendPrompt(transcript);
+        clearError();
+        showIdleCaption();
+        announce('Voice session stopped.');
+      }
+      updateComposer();
+    }
+
+    function toggleSession() {
+      if (state.session) stopSession();
+      else startSession();
+    }
+    /* ---------- Gemini text answers ---------- */
+    async function readApiError(response) {
+      let message = '';
+      try {
+        const data = await response.json();
+        if (data && data.error && typeof data.error.message === 'string') message = data.error.message;
+      } catch (_) {}
+      return { status: response.status, message };
+    }
+
+    function apiErrorMessage(info) {
+      const status = Number(info && info.status) || 0;
+      const raw = String((info && info.message) || '');
+      if ((status === 400 || status === 401 || status === 403) && /api key|api_key|credential|permission|unauthenticated|not valid/i.test(raw)) {
+        return 'Google rejected the API key. Open Settings and paste a valid key from Google AI Studio.';
+      }
+      if (status === 401 || status === 403) {
+        return 'This API key cannot use Gemini. Open Settings and paste a valid key from Google AI Studio.';
+      }
+      if (status === 429) return 'Free limit reached for now. Wait a minute, then try again.';
+      if (status === 404) return 'The selected Gemini answer model is not available for this key. Open Settings and check the key.';
+      if (status >= 500) return 'Gemini is busy right now. Try again in a moment.';
+      if (status === 400) return 'Gemini could not understand that request. Try a shorter message or open Settings to check the key.';
+      return 'Gemini could not answer. Try again in a moment.';
+    }
+
+    async function streamAssistant(token, controller, onDelta) {
+      const contents = state.history.slice(-20).map((message) => ({
+        role: message.role === 'assistant' ? 'model' : 'user',
+        parts: [{ text: message.text }],
+      }));
+      let lastProblem = null;
+
+      for (let index = 0; index < REPLY_MODELS.length; index += 1) {
+        const model = REPLY_MODELS[index];
+        const generationConfig = { temperature: 0.7, maxOutputTokens: 800 };
+        if (model === 'gemini-3.8-flash') generationConfig.thinkingConfig = { thinkingLevel: 'low' };
+
+        let response;
+        try {
+          response = await fetch(`${API_BASE}/models/${model}:streamGenerateContent?alt=sse`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': state.key,
+            },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+              contents,
+              generationConfig,
+            }),
+            signal: controller.signal,
+            cache: 'no-store',
+          });
+        } catch (error) {
+          if (error && error.name === 'AbortError') throw error;
+          throw new AppError('network', 'Could not reach Gemini. Check your internet connection and try again.');
+        }
+
+        if (!response.ok) {
+          const info = await readApiError(response);
+          lastProblem = info;
+          const retryable = [404, 429, 500, 503].includes(response.status);
+          if (retryable && index < REPLY_MODELS.length - 1) continue;
+          throw new AppError('api', apiErrorMessage(info));
+        }
+        if (!response.body) throw new AppError('api', 'Gemini returned an empty stream. Try again.');
+
+        state.currentReplyModel = model;
+        els.modelReplyName.textContent = model;
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        let sawText = false;
+
+        const consumeJson = (json) => {
+          if (!json || typeof json !== 'object') return;
+          if (json.error) {
+            const status = Number(json.error.code) || 500;
+            throw new AppError('api', apiErrorMessage({ status, message: json.error.message || '' }));
           }
-        }, 90);
+          const candidate = json.candidates && json.candidates[0];
+          if (!candidate) return;
+          const parts = (candidate.content && candidate.content.parts) || [];
+          for (const part of parts) {
+            if (part && typeof part.text === 'string' && !part.thought) {
+              if (part.text) {
+                sawText = true;
+                onDelta(part.text);
+              }
+            }
+          }
+          if (!sawText && candidate.finishReason && ['SAFETY', 'BLOCKLIST', 'PROHIBITED_CONTENT', 'SPII'].includes(candidate.finishReason)) {
+            throw new AppError('blocked', 'Gemini could not answer this request. Try rephrasing it.');
+          }
+        };
+
+        const consumeLine = (line) => {
+          const clean = String(line).replace(/\r$/, '');
+          if (!clean.startsWith('data:')) return;
+          const payload = clean.slice(5).trim();
+          if (!payload || payload === '[DONE]') return;
+          let json;
+          try { json = JSON.parse(payload); } catch (_) { return; }
+          consumeJson(json);
+        };
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          if (token !== state.replySeq) {
+            try { await reader.cancel(); } catch (_) {}
+            throw new DOMException('Aborted', 'AbortError');
+          }
+          buffer += decoder.decode(value, { stream: true });
+          let newline = buffer.indexOf('\n');
+          while (newline !== -1) {
+            const line = buffer.slice(0, newline);
+            buffer = buffer.slice(newline + 1);
+            consumeLine(line);
+            newline = buffer.indexOf('\n');
+          }
+        }
+        buffer += decoder.decode();
+        if (buffer.trim()) {
+          for (const line of buffer.split('\n')) consumeLine(line);
+        }
+        if (!sawText) throw new AppError('empty', 'Gemini returned an empty reply. Try again.');
+        return { model };
+      }
+
+      throw new AppError('api', apiErrorMessage(lastProblem));
+    }
+
+    /* ---------- Speech output ---------- */
+    function plainSpeechText(text) {
+      return String(text || '')
+        .replace(/```[\s\S]*?```/g, ' ')
+        .replace(/[*_#`>]+/g, '')
+        .replace(/\[(.*?)\]\(.*?\)/g, '$1')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function pickVoice(langCode, text) {
+      if (!('speechSynthesis' in window) || typeof speechSynthesis.getVoices !== 'function') return null;
+      let voices = [];
+      try { voices = speechSynthesis.getVoices() || []; } catch (_) { voices = []; }
+      if (!voices.length) return null;
+      const bengali = /[\u0980-\u09FF]/.test(text);
+      let wanted = bengali ? 'bn' : String(langCode || '').toLowerCase().split(/[-_]/)[0];
+      if (!bengali && wanted === 'bn') wanted = 'en';
+      const normalized = (value) => String(value || '').toLowerCase().replace(/_/g, '-');
+      if (wanted) {
+        const exact = voices.find((voice) => normalized(voice.lang) === normalized(langCode));
+        if (exact) return exact;
+        const prefix = voices.find((voice) => normalized(voice.lang) === wanted || normalized(voice.lang).startsWith(`${wanted}-`));
+        if (prefix) return prefix;
+      }
+      if (bengali) {
+        const indian = voices.find((voice) => /^(hi|en)-in$/i.test(normalized(voice.lang)));
+        if (indian) return indian;
+      }
+      return voices.find((voice) => voice.default) || voices[0];
+    }
+
+    function cancelSpeech() {
+      if (state.speechWatchdog) {
+        clearTimeout(state.speechWatchdog);
+        state.speechWatchdog = null;
+      }
+      const finish = state.speechFinish;
+      state.speechFinish = null;
+      if ('speechSynthesis' in window) {
+        try { speechSynthesis.cancel(); } catch (_) {}
+      }
+      if (typeof finish === 'function') {
+        try { finish(); } catch (_) {}
       }
     }
 
-    function sendPrompt(text) {
-      if (!text.trim()) return;
-      if (recognition) {
-        try { recognition.stop(); } catch (_) {}
-      }
-      manualSendBtn.classList.add('hidden');
-      manualSendBtn.classList.remove('inline-flex');
+    function speakReply(text, langCode) {
+      return new Promise((resolve) => {
+        let settled = false;
+        const finish = () => {
+          if (settled) return;
+          settled = true;
+          if (state.speechFinish === finish) state.speechFinish = null;
+          if (state.speechWatchdog) {
+            clearTimeout(state.speechWatchdog);
+            state.speechWatchdog = null;
+          }
+          resolve();
+        };
+        state.speechFinish = finish;
 
-      sentPill.textContent = text;
-      sentPill.classList.remove('hidden');
-      logUserVoice(text);
+        const speechSupported = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function';
+        if (!state.audioOn || !speechSupported) {
+          state.speechWatchdog = setTimeout(finish, state.audioOn ? 1000 : 550);
+          return;
+        }
+        const spoken = plainSpeechText(text);
+        if (!spoken) {
+          state.speechWatchdog = setTimeout(finish, 450);
+          return;
+        }
 
-      phase = 'speaking';
-      targetEnergy = 0.92;
-      micBtn.classList.remove('bg-terracotta');
-      micBtn.classList.add('bg-olive');
-      micIcon.textContent = 'volume_up';
-      stateLabel.textContent = 'Gemini 2.5 Flash Live · Answering';
-
-      const lower = text.toLowerCase();
-      const wantsPump =
-        lower.includes('pump') ||
-        lower.includes('water') ||
-        lower.includes('পাম্প') ||
-        lower.includes('পানি') ||
-        lower.includes('গাছ');
-
-      const reply = wantsPump
-        ? (lang === 'bn-BD'
-            ? 'প্রয়োজনীয় গাছগুলোতে ১০ সেকেন্ড পানি পাম্প করছি।'
-            : 'Pumping water for 10s on necessary trees.')
-        : (lang === 'bn-BD'
-            ? 'সব গাছের আর্দ্রতা নজরে আছে। পানি দিতে চাইলে বলুন।'
-            : 'Moisture sensors are healthy. Ask me to pump whenever needed.');
-
-      stageCaption.textContent = reply;
-      logAiReply(reply);
-
-      if (wantsPump) {
-        const label = lang === 'bn-BD' ? 'Watering · Monstera & Fiddle Leaf' : 'Watering · Monstera & Fiddle Leaf';
-        startPumpStrip(label);
-        logWateringCard(label);
-      }
-
-      if (audioOn && 'speechSynthesis' in window) {
-        const utter = new SpeechSynthesisUtterance(reply);
-        utter.lang = lang;
-        utter.onend = () => { targetEnergy = 0.25; };
-        speechSynthesis.speak(utter);
-      } else {
-        setTimeout(() => { targetEnergy = 0.25; }, 2200);
-      }
-    }
-
-    function startPumpStrip(label) {
-      let left = 10;
-      pumpLabel.textContent = label;
-      pumpCountdown.textContent = '10s';
-      pumpFill.style.width = '0%';
-      pumpStrip.classList.remove('hidden');
-      pumpStrip.classList.add('flex');
-
-      pumpInterval = setInterval(() => {
-        left -= 1;
-        pumpFill.style.width = `${((10 - left) / 10) * 100}%`;
-        if (left > 0) {
-          pumpCountdown.textContent = `${left}s`;
+        let utterance;
+        try {
+          utterance = new SpeechSynthesisUtterance(spoken);
+        } catch (_) {
+          state.speechWatchdog = setTimeout(finish, 450);
+          return;
+        }
+        const bengali = /[\u0980-\u09FF]/.test(spoken);
+        const voice = pickVoice(langCode, spoken);
+        if (voice) {
+          utterance.voice = voice;
+          utterance.lang = voice.lang || (bengali ? 'bn-BD' : (langCode || 'en-US'));
         } else {
-          clearInterval(pumpInterval);
-          pumpInterval = null;
-          pumpCountdown.textContent = 'Done';
+          utterance.lang = bengali ? 'bn-BD' : (langCode || 'en-US');
         }
-      }, 1000);
+        utterance.rate = 1;
+        utterance.pitch = 1;
+        utterance.volume = 1;
+
+        let utteranceDone = false;
+        const done = () => {
+          if (utteranceDone) return;
+          utteranceDone = true;
+          finish();
+        };
+        utterance.onend = done;
+        utterance.onerror = done;
+        try { speechSynthesis.cancel(); } catch (_) {}
+        state.speechWatchdog = setTimeout(done, Math.min(45000, Math.max(5000, spoken.length * 135)));
+        try {
+          speechSynthesis.speak(utterance);
+        } catch (_) {
+          done();
+        }
+      });
     }
 
-    function resetToIdle(msg = 'কথা বলতে মাইকে ট্যাপ করুন') {
-      phase = 'idle';
-      targetEnergy = 0.08;
-      micBtn.classList.remove('bg-terracotta', 'bg-olive');
-      micBtn.classList.add('bg-forest', 'mic-idle');
-      micBtn.setAttribute('aria-pressed', 'false');
-      micIcon.textContent = 'mic';
-      stageCaption.textContent = msg;
-      stateLabel.textContent = 'Gemini 2.5 Flash Live · Ready';
-      syncManualSend();
-    }
-
-    micBtn.addEventListener('click', () => {
-      if (phase === 'listening') {
-        if (sendMode === 'manual' && transcript) sendPrompt(transcript);
-        else {
-          if (recognition) {
-            try { recognition.stop(); } catch (_) {}
-          }
-          resetToIdle();
-        }
+    function toggleSound() {
+      state.audioOn = !state.audioOn;
+      els.soundBtn.setAttribute('aria-pressed', String(state.audioOn));
+      els.soundBtn.setAttribute('aria-label', state.audioOn ? 'Voice replies on' : 'Voice replies off');
+      els.soundBtn.title = state.audioOn ? 'Voice replies on' : 'Voice replies off';
+      els.soundBtn.classList.toggle('is-off', !state.audioOn);
+      els.soundIcon.setAttribute('href', state.audioOn ? '#i-volume' : '#i-volume-off');
+      if (!state.audioOn) {
+        cancelSpeech();
+        announce('Voice replies off.');
+        showToast('Voice replies off');
       } else {
-        startListening();
+        unlockSpeech();
+        announce('Voice replies on.');
+        showToast('Voice replies on');
+      }
+    }
+
+    /* ---------- Send a message and answer it ---------- */
+    async function sendMessage(text, source) {
+      const clean = String(text || '').trim();
+      if (!clean || BUSY_PHASES.includes(state.phase)) return;
+      if (!state.key) {
+        openSettings(true);
+        return;
+      }
+      if (state.audioOn) unlockSpeech();
+
+      clearTimeout(state.autoTimer);
+      state.autoTimer = null;
+      state.finalBuffer = '';
+      state.interim = '';
+      els.composer.value = '';
+      autoGrowComposer();
+      updateComposer();
+
+      addMessage('user', clean);
+      state.history.push({ role: 'user', text: clean });
+
+      const token = ++state.replySeq;
+      if (state.activeController) {
+        try { state.activeController.abort(); } catch (_) {}
+      }
+      const controller = new AbortController();
+      state.activeController = controller;
+      state.currentReplyModel = REPLY_MODELS[0];
+
+      setPhase('thinking');
+      setCaption('assistant', 'Thinking…', { placeholder: true, model: state.currentReplyModel });
+      announce('Gemini is thinking.');
+      const bubble = addMessage('assistant', 'Thinking…', { pending: true });
+
+      let reply = '';
+      try {
+        const result = await streamAssistant(token, controller, (delta) => {
+          if (token !== state.replySeq) return;
+          reply += delta;
+          const view = reply.replace(/[ \t]+/g, ' ').trimStart();
+          if (!view) return;
+          setCaption('assistant', view, { model: state.currentReplyModel });
+          updatePendingBubble(bubble, view);
+        });
+        if (token !== state.replySeq) return;
+        reply = reply.trim();
+        if (!reply) throw new AppError('empty', 'Gemini returned an empty reply. Try again.');
+
+        state.currentReplyModel = result.model;
+        state.history.push({ role: 'assistant', text: reply });
+        finalizeBubble(bubble, reply, result.model);
+        setCaption('assistant', reply, { model: result.model });
+        setPhase('speaking');
+        announce('Gemini is speaking.');
+        await speakReply(reply, state.detectedLang);
+
+        if (token !== state.replySeq) return;
+        if (state.session) {
+          resumeListening();
+        } else {
+          setPhase('idle');
+          showIdleCaption();
+        }
+      } catch (error) {
+        if (token !== state.replySeq || (error && error.name === 'AbortError')) return;
+        removeBubble(bubble);
+        if (state.history.length && state.history[state.history.length - 1].role === 'user') state.history.pop();
+
+        const message = error instanceof AppError ? error.message : 'Gemini could not answer. Check your internet connection and try again.';
+        showError(message);
+        setCaption('error', message, { placeholder: false });
+        announce(`Error: ${message}`);
+
+        if (!els.composer.value.trim()) {
+          els.composer.value = clean;
+          autoGrowComposer();
+        }
+
+        if (state.session) {
+          state.finalBuffer = '';
+          state.interim = '';
+          const socketUsable = state.ws && state.ws.readyState === WebSocket.OPEN && state.wsReady;
+          if (socketUsable && !state.rotateSoon && !state.needReconnect) {
+            setPhase('listening');
+            // Keep the error in the caption until the user speaks again.
+          } else {
+            state.needReconnect = false;
+            setPhase('connecting');
+            connectLive();
+          }
+        } else {
+          setPhase('idle');
+        }
+        updateComposer();
+      } finally {
+        if (token === state.replySeq) state.activeController = null;
+      }
+    }
+
+    function updateStorageNote() {
+      if (!els.rememberKey.checked) {
+        els.storageNote.innerHTML = '<strong>Stored only for this tab.</strong> The key is removed when you close this tab. It is not written into this page or GitHub. Use a free key and do not turn on billing.';
+      } else {
+        els.storageNote.innerHTML = '<strong>Stored only in this browser.</strong> The key is not written into this page or GitHub. It stays here until you remove it or clear site data. Use a free key and do not turn on billing.';
+      }
+    }
+
+    /* ---------- Events ---------- */
+    els.micBtn.addEventListener('click', toggleSession);
+    els.setupBtn.addEventListener('click', () => openSettings(true));
+    els.settingsBtn.addEventListener('click', () => openSettings(false));
+    els.errorSettings.addEventListener('click', () => openSettings(false));
+    els.errorDismiss.addEventListener('click', clearError);
+    els.soundBtn.addEventListener('click', toggleSound);
+    els.clearBtn.addEventListener('click', clearConversation);
+
+    els.modeBtns.forEach((button) => {
+      button.addEventListener('click', () => setSendMode(button.dataset.mode));
+    });
+    els.modeSwitch.addEventListener('keydown', (event) => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      const next = event.key === 'ArrowLeft' || event.key === 'Home' ? 'manual' : 'auto';
+      setSendMode(next);
+      const active = els.modeBtns.find((button) => button.dataset.mode === next);
+      if (active) active.focus();
+    });
+
+    els.composer.addEventListener('input', () => {
+      autoGrowComposer();
+      updateComposer();
+    });
+    els.composer.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+        event.preventDefault();
+        if (!els.sendBtn.disabled) els.composerForm.requestSubmit();
+      }
+    });
+    els.composerForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (els.sendBtn.disabled) return;
+      const text = els.composer.value.trim();
+      if (!text) return;
+      sendMessage(text, 'typed');
+    });
+
+    els.feed.addEventListener('click', (event) => {
+      const suggestion = event.target instanceof Element ? event.target.closest('.suggestion') : null;
+      if (!suggestion) return;
+      const prompt = suggestion.getAttribute('data-prompt') || '';
+      els.composer.value = prompt;
+      autoGrowComposer();
+      updateComposer();
+      closeSidebar();
+      els.composer.focus();
+    });
+
+    els.menuBtn.addEventListener('click', openSidebar);
+    els.sidebarClose.addEventListener('click', closeSidebar);
+    els.sidebarBackdrop.addEventListener('click', closeSidebar);
+
+    els.settingsForm.addEventListener('submit', handleSaveKey);
+    els.settingsX.addEventListener('click', closeSettings);
+    els.cancelSettingsBtn.addEventListener('click', closeSettings);
+    els.removeKeyBtn.addEventListener('click', handleRemoveKey);
+    els.rememberKey.addEventListener('change', updateStorageNote);
+    els.toggleReveal.addEventListener('click', () => {
+      const showing = els.apiKeyInput.type === 'text';
+      els.apiKeyInput.type = showing ? 'password' : 'text';
+      els.toggleReveal.setAttribute('aria-pressed', String(!showing));
+      els.toggleReveal.setAttribute('aria-label', showing ? 'Show API key' : 'Hide API key');
+      els.revealIcon.setAttribute('href', showing ? '#i-eye' : '#i-eye-off');
+      els.apiKeyInput.focus();
+    });
+    els.settingsDialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      closeSettings();
+    });
+    els.settingsDialog.addEventListener('click', (event) => {
+      if (event.target === els.settingsDialog) closeSettings();
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      if (els.settingsDialog.open) return;
+      if (state.sidebarOpen) closeSidebar();
+    });
+
+    window.addEventListener('resize', syncSidebarA11y);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible' || !state.session) return;
+      if (state.audioCtx && state.audioCtx.state === 'suspended') {
+        state.audioCtx.resume().catch(() => {});
+      }
+      if ('speechSynthesis' in window && speechSynthesis.paused) {
+        try { speechSynthesis.resume(); } catch (_) {}
       }
     });
 
-    manualSendBtn.addEventListener('click', () => {
-      if (transcript) sendPrompt(transcript);
+    window.addEventListener('pagehide', () => {
+      state.session = false;
+      state.replySeq += 1;
+      if (state.activeController) {
+        try { state.activeController.abort(); } catch (_) {}
+        state.activeController = null;
+      }
+      cancelSpeech();
+      detachSocket();
+      cleanupAudio();
     });
+
+    setInterval(maybeRotateSession, 10000);
+
+    function init() {
+      readStoredKey();
+      state.currentReplyModel = REPLY_MODELS[0];
+      els.modelReplyName.textContent = REPLY_MODELS[0];
+      updateLanguageUi();
+      updateStorageNote();
+      updateKeyUi();
+      updateComposer();
+      showIdleCaption();
+      syncSidebarA11y();
+      autoGrowComposer();
+      if ('speechSynthesis' in window) {
+        try {
+          speechSynthesis.getVoices();
+          if (typeof speechSynthesis.addEventListener === 'function') {
+            speechSynthesis.addEventListener('voiceschanged', () => { try { speechSynthesis.getVoices(); } catch (_) {} });
+          }
+        } catch (_) {}
+      }
+    }
+
+    init();
+  })();
   </script>
 </body>
 </html>
