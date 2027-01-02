@@ -3112,7 +3112,7 @@
 
         if (token !== state.replySeq) return;
         if (state.session) {
-          await new Promise((resolve) => setTimeout(resolve, 700));
+          await new Promise((resolve) => setTimeout(resolve, 400));
           if (token !== state.replySeq) return;
           resumeListening();
         } else {
