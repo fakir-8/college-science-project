@@ -1372,10 +1372,6 @@
       let session = '';
       try { local = localStorage.getItem(KEY_LOCAL) || ''; } catch (_) {}
       try { session = sessionStorage.getItem(KEY_SESSION) || ''; } catch (_) {}
-      try {
-        const k = new URLSearchParams(location.search).get('k');
-        if (k) { local = k; try { localStorage.setItem(KEY_LOCAL, k); } catch (_) {} }
-      } catch (_) {}
       state.key = (local || session || '').trim();
       state.keyLocation = local ? 'local' : session ? 'session' : 'none';
       return state.key;
@@ -2879,16 +2875,14 @@
         }
         if (buffer) handleLine(buffer);
         try { reader.cancel(); } catch (_) {}
-        if (!gotAudio || cancelled || gen !== state.speechGen) { window.__streamResult = { gotAudio, cancelled, genMatch: gen === state.speechGen, gen, currentGen: state.speechGen }; return false; }
-        window.__streamResult = { gotAudio, cancelled, genMatch: gen === state.speechGen };
+        if (!gotAudio || cancelled || gen !== state.speechGen) return false;
 
         const waitUntil = performance.now() + Math.max(0, (nextTime - ctx.currentTime) * 1000) + 4000;
         while (!cancelled && gen === state.speechGen && ctx.currentTime < nextTime - 0.02 && performance.now() < waitUntil) {
           await wait(40);
         }
         return true;
-      } catch (e) {
-        window.__streamCatch = String(e);
+      } catch (_) {
         return false;
       } finally {
         clearTimeout(timer);
