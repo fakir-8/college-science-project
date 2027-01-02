@@ -1245,12 +1245,12 @@
     const WS_BASE = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent';
     const REPLY_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest'];
     const REPLY_TIMEOUT_MS = 12000;
-    const TTS_STREAM_MODEL = 'gemini-3.8-flash-tts';
+    const TTS_STREAM_MODEL = 'gemini-3.8-flash-lite-tts';
     const TTS_BENGALI_VOICE = 'bn-in-podcaster-1';
     const TTS_BENGALI_STYLE = 'warm, natural, clear, medium pace, speak slowly and steadily';
     const TTS_MODELS = [
-      { model: TTS_STREAM_MODEL, bengaliVoice: TTS_BENGALI_VOICE, defaultVoice: 'Charon' },
       { model: 'gemini-3.8-flash-lite-tts', bengaliVoice: TTS_BENGALI_VOICE, defaultVoice: 'Charon' },
+      { model: 'gemini-3.8-flash-tts', bengaliVoice: TTS_BENGALI_VOICE, defaultVoice: 'Charon' },
     ];
     const TTS_TIMEOUT_MS = 15000;
     const TARGET_RATE = 16000;
