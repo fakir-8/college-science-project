@@ -2036,6 +2036,10 @@
       ws.onclose = (event) => {
         if (generation !== state.wsGen) return;
         const rejected = event && event.code === 1008;
+        if (rejected) {
+          forgetStoredKey();
+          updateKeyUi();
+        }
         handleLiveDrop(rejected
           ? 'Gemini Live rejected the connection. Open Settings and check your API key.'
           : 'Could not keep the live connection open. Check your API key in Settings and your internet connection, then try again.');
@@ -3125,6 +3129,10 @@
         if (state.history.length && state.history[state.history.length - 1].role === 'user') state.history.pop();
 
         const message = error instanceof AppError ? error.message : 'Gemini could not answer. Check your internet connection and try again.';
+        if (error instanceof AppError && error.kind === 'key') {
+          forgetStoredKey();
+          updateKeyUi();
+        }
         showError(message);
         setCaption('error', message, { placeholder: false });
         announce(`Error: ${message}`);
