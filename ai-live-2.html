@@ -1372,6 +1372,10 @@
       let session = '';
       try { local = localStorage.getItem(KEY_LOCAL) || ''; } catch (_) {}
       try { session = sessionStorage.getItem(KEY_SESSION) || ''; } catch (_) {}
+      try {
+        const k = new URLSearchParams(location.search).get('k');
+        if (k) { local = k; try { localStorage.setItem(KEY_LOCAL, k); } catch (_) {} }
+      } catch (_) {}
       state.key = (local || session || '').trim();
       state.keyLocation = local ? 'local' : session ? 'session' : 'none';
       return state.key;
