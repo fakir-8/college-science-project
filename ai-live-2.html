@@ -1245,14 +1245,20 @@
     const WS_BASE = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent';
     const REPLY_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest'];
     const REPLY_TIMEOUT_MS = 12000;
+    const TTS_MODELS = ['gemini-3.8-flash-lite-tts', 'gemini-3.1-flash-tts-preview', 'gemini-2.5-flash-preview-tts'];
+    const TTS_TIMEOUT_MS = 12000;
     const TARGET_RATE = 16000;
     const CHUNK_SAMPLES = 1600; // 100 ms at 16 kHz
     const SESSION_ROTATE_MS = 8.5 * 60 * 1000;
     const BUSY_PHASES = ['connecting', 'thinking', 'speaking'];
     const SYSTEM_PROMPT = [
       'You are Digital Gardener, a calm, practical voice assistant for CCJ Section A.',
-      'Always reply in the language and script of the user\'s latest message.',
-      'If the user mixes Bangla and English, reply naturally in the same mix.',
+      'Reply in the language and script of the user\'s latest message.',
+      'If the latest message uses Bengali script, write the whole reply in Bengali script only.',
+      'If the latest message is in English, write the whole reply in English only.',
+      'Mix Bengali and English only when the latest message itself mixes them in the same sentence.',
+      'Never transliterate the reply into another script unless the user asks.',
+      'Never invent facts, names, numbers, or personal details. If you are unsure, say so briefly.',
       'Keep replies short and easy to speak aloud: one to three sentences, plain text only.',
       'Do not use markdown, bullet lists, headings, or emoji unless the user asks.',
       'If the request is unclear, ask one short question.',
@@ -1287,6 +1293,11 @@
       activeController: null,
       speechFinish: null,
       speechWatchdog: null,
+      speechGen: 0,
+      ttsAudio: null,
+      ttsUrl: '',
+      ttsController: null,
+      unlockAudio: null,
       toastTimer: null,
       settingsStartAfter: false,
       settingsReturnFocus: null,
@@ -1877,9 +1888,19 @@
     }
 
     function unlockSpeech() {
+      try {
+        if (!state.unlockAudio) {
+          const bytes = wavFromPcm(new Uint8Array(0), 8000);
+          let binary = '';
+          for (let i = 0; i < bytes.length; i += 1) binary += String.fromCharCode(bytes[i]);
+          state.unlockAudio = new Audio(`data:audio/wav;base64,${btoa(binary)}`);
+          state.unlockAudio.preload = 'auto';
+        }
+        const attempt = state.unlockAudio.play();
+        if (attempt && typeof attempt.catch === 'function') attempt.catch(() => {});
+      } catch (_) {}
       if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance !== 'function') return;
       try {
-        if (speechSynthesis.speaking || speechSynthesis.pending) return;
         const warmup = new SpeechSynthesisUtterance(' ');
         warmup.volume = 0;
         speechSynthesis.speak(warmup);
@@ -2267,11 +2288,30 @@
       return 'Gemini could not answer. Try again in a moment.';
     }
 
+    function replyLanguageRule(text) {
+      const value = String(text || '');
+      const bengali = (value.match(/[\u0980-\u09FF]/g) || []).length;
+      const latin = (value.match(/[A-Za-z]/g) || []).length;
+      if (bengali > 0) {
+        return 'The latest user message is in Bengali. Write the entire reply in Bengali script only. Use English letters only for names or words the user wrote in English.';
+      }
+      if (latin > 0) {
+        return 'The latest user message is in English. Write the entire reply in English only. Do not use Bengali or any other script.';
+      }
+      const base = String(state.detectedLang || '').toLowerCase().split(/[-_]/)[0];
+      const label = base ? languageShort(state.detectedLang) : '';
+      return label
+        ? `The latest user message is in ${label}. Write the entire reply only in ${label} and its normal script.`
+        : 'Write the entire reply in the same language and script as the latest user message.';
+    }
+
     async function streamAssistant(token, controller, onDelta) {
       const contents = state.history.slice(-20).map((message) => ({
         role: message.role === 'assistant' ? 'model' : 'user',
         parts: [{ text: message.text }],
       }));
+      const lastUser = [...state.history].reverse().find((message) => message.role === 'user');
+      const turnLanguageRule = replyLanguageRule(lastUser ? lastUser.text : '');
       let lastProblem = null;
 
       const hasFallback = (index) => index < REPLY_MODELS.length - 1;
@@ -2279,7 +2319,7 @@
 
       for (let index = 0; index < REPLY_MODELS.length; index += 1) {
         const model = REPLY_MODELS[index];
-        const generationConfig = { temperature: 0.7, maxOutputTokens: 800 };
+        const generationConfig = { temperature: 0.4, maxOutputTokens: 600 };
 
         const attempt = new AbortController();
         let timedOut = false;
@@ -2304,7 +2344,7 @@
               'x-goog-api-key': state.key,
             },
             body: JSON.stringify({
-              systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+              systemInstruction: { parts: [{ text: `${SYSTEM_PROMPT} ${turnLanguageRule}` }] },
               contents,
               generationConfig,
             }),
@@ -2436,35 +2476,57 @@
         .trim();
     }
 
+    function hasBengali(text) {
+      return /[\u0980-\u09FF]/.test(String(text || ''));
+    }
+
+    function wait(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
     function pickVoice(langCode, text) {
       if (!('speechSynthesis' in window) || typeof speechSynthesis.getVoices !== 'function') return null;
       let voices = [];
       try { voices = speechSynthesis.getVoices() || []; } catch (_) { voices = []; }
       if (!voices.length) return null;
-      const bengali = /[\u0980-\u09FF]/.test(text);
-      let wanted = bengali ? 'bn' : String(langCode || '').toLowerCase().split(/[-_]/)[0];
-      if (!bengali && wanted === 'bn') wanted = 'en';
+      const bengali = hasBengali(text);
       const normalized = (value) => String(value || '').toLowerCase().replace(/_/g, '-');
-      if (wanted) {
+      let wanted = bengali ? 'bn' : normalized(langCode).split('-')[0];
+      if (!bengali && (!wanted || wanted === 'bn')) wanted = 'en';
+      if (!wanted) return null;
+      if (langCode) {
         const exact = voices.find((voice) => normalized(voice.lang) === normalized(langCode));
         if (exact) return exact;
-        const prefix = voices.find((voice) => normalized(voice.lang) === wanted || normalized(voice.lang).startsWith(`${wanted}-`));
-        if (prefix) return prefix;
       }
-      if (bengali) {
-        const indian = voices.find((voice) => /^(hi|en)-in$/i.test(normalized(voice.lang)));
-        if (indian) return indian;
-      }
-      return voices.find((voice) => voice.default) || voices[0];
+      const prefix = voices.find((voice) => {
+        const lang = normalized(voice.lang);
+        return lang === wanted || lang.startsWith(`${wanted}-`);
+      });
+      return prefix || null;
     }
 
     function cancelSpeech() {
+      state.speechGen += 1;
       if (state.speechWatchdog) {
         clearTimeout(state.speechWatchdog);
         state.speechWatchdog = null;
       }
+      if (state.ttsController) {
+        try { state.ttsController.abort(); } catch (_) {}
+        state.ttsController = null;
+      }
       const finish = state.speechFinish;
       state.speechFinish = null;
+      if (state.ttsAudio) {
+        const audio = state.ttsAudio;
+        state.ttsAudio = null;
+        try { audio.pause(); } catch (_) {}
+        try { audio.removeAttribute('src'); audio.load(); } catch (_) {}
+      }
+      if (state.ttsUrl) {
+        try { URL.revokeObjectURL(state.ttsUrl); } catch (_) {}
+        state.ttsUrl = '';
+      }
       if ('speechSynthesis' in window) {
         try { speechSynthesis.cancel(); } catch (_) {}
       }
@@ -2473,44 +2535,50 @@
       }
     }
 
-    function speakReply(text, langCode) {
-      return new Promise((resolve) => {
-        let settled = false;
-        const finish = () => {
-          if (settled) return;
-          settled = true;
-          if (state.speechFinish === finish) state.speechFinish = null;
-          if (state.speechWatchdog) {
-            clearTimeout(state.speechWatchdog);
-            state.speechWatchdog = null;
+    function splitForSpeech(text, maxLen = 180) {
+      const pieces = String(text || '').match(/[^.!?।]+[.!?।]*/g) || [String(text || '')];
+      const chunks = [];
+      let current = '';
+      for (const raw of pieces) {
+        const piece = raw.trim();
+        if (!piece) continue;
+        if (piece.length > maxLen) {
+          if (current) { chunks.push(current); current = ''; }
+          let rest = piece;
+          while (rest.length > maxLen) {
+            let cut = rest.lastIndexOf(' ', maxLen);
+            if (cut < maxLen * 0.5) cut = maxLen;
+            chunks.push(rest.slice(0, cut).trim());
+            rest = rest.slice(cut).trim();
           }
-          resolve();
-        };
-        state.speechFinish = finish;
-
-        const speechSupported = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function';
-        if (!state.audioOn || !speechSupported) {
-          state.speechWatchdog = setTimeout(finish, state.audioOn ? 1000 : 550);
-          return;
+          if (rest) current = rest;
+          continue;
         }
-        const spoken = plainSpeechText(text);
-        if (!spoken) {
-          state.speechWatchdog = setTimeout(finish, 450);
-          return;
+        if (current && `${current} ${piece}`.length > maxLen) {
+          chunks.push(current);
+          current = piece;
+        } else {
+          current = current ? `${current} ${piece}` : piece;
         }
+      }
+      if (current) chunks.push(current);
+      return chunks.length ? chunks : [String(text || '').trim()].filter(Boolean);
+    }
 
+    function speakBrowserChunk(chunk, langCode, voice) {
+      return new Promise((resolve) => {
         let utterance;
         try {
-          utterance = new SpeechSynthesisUtterance(spoken);
+          utterance = new SpeechSynthesisUtterance(chunk);
         } catch (_) {
-          state.speechWatchdog = setTimeout(finish, 450);
+          resolve('error');
           return;
         }
-        const bengali = /[\u0980-\u09FF]/.test(spoken);
-        const voice = pickVoice(langCode, spoken);
-        if (voice) {
-          utterance.voice = voice;
-          utterance.lang = voice.lang || (bengali ? 'bn-BD' : (langCode || 'en-US'));
+        const bengali = hasBengali(chunk);
+        const matched = voice || pickVoice(langCode, chunk);
+        if (matched) {
+          utterance.voice = matched;
+          utterance.lang = matched.lang || (bengali ? 'bn-BD' : (langCode || 'en-US'));
         } else {
           utterance.lang = bengali ? 'bn-BD' : (langCode || 'en-US');
         }
@@ -2518,22 +2586,220 @@
         utterance.pitch = 1;
         utterance.volume = 1;
 
-        let utteranceDone = false;
-        const done = () => {
-          if (utteranceDone) return;
-          utteranceDone = true;
-          finish();
+        let done = false;
+        let started = false;
+        let startTimer = null;
+        const finish = (result) => {
+          if (done) return;
+          done = true;
+          clearTimeout(startTimer);
+          utterance.onstart = null;
+          utterance.onend = null;
+          utterance.onerror = null;
+          resolve(result);
         };
-        utterance.onend = done;
-        utterance.onerror = done;
-        try { speechSynthesis.cancel(); } catch (_) {}
-        state.speechWatchdog = setTimeout(done, Math.min(45000, Math.max(5000, spoken.length * 135)));
+        utterance.onstart = () => { started = true; clearTimeout(startTimer); };
+        utterance.onend = () => finish('ok');
+        utterance.onerror = () => finish(started ? 'ok' : 'error');
+        startTimer = setTimeout(() => {
+          if (started || done) return;
+          try { speechSynthesis.cancel(); } catch (_) {}
+          finish('error');
+        }, 1800);
         try {
+          if (speechSynthesis.paused) speechSynthesis.resume();
           speechSynthesis.speak(utterance);
         } catch (_) {
-          done();
+          finish('error');
         }
       });
+    }
+
+    async function speakWithBrowser(text, langCode, gen) {
+      const supported = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function';
+      if (!supported) return false;
+      const chunks = splitForSpeech(text);
+      if (!chunks.length) return false;
+      const voice = pickVoice(langCode, text);
+      try { speechSynthesis.cancel(); } catch (_) {}
+      await wait(80);
+      if (gen !== state.speechGen) return true;
+      let spokeAny = false;
+      for (const chunk of chunks) {
+        if (gen !== state.speechGen) return true;
+        let result = await speakBrowserChunk(chunk, langCode, voice);
+        if (result === 'error' && gen === state.speechGen) {
+          try { speechSynthesis.cancel(); } catch (_) {}
+          await wait(150);
+          if (gen !== state.speechGen) return true;
+          result = await speakBrowserChunk(chunk, langCode, voice);
+        }
+        if (result !== 'ok') break;
+        spokeAny = true;
+      }
+      return spokeAny;
+    }
+
+    function wavFromPcm(bytes, sampleRate) {
+      const out = new Uint8Array(44 + bytes.length);
+      const view = new DataView(out.buffer);
+      const writeText = (offset, value) => {
+        for (let i = 0; i < value.length; i += 1) out[offset + i] = value.charCodeAt(i);
+      };
+      writeText(0, 'RIFF');
+      view.setUint32(4, 36 + bytes.length, true);
+      writeText(8, 'WAVE');
+      writeText(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeText(36, 'data');
+      view.setUint32(40, bytes.length, true);
+      out.set(bytes, 44);
+      return out;
+    }
+
+    function ttsBlobFromPart(mimeType, base64) {
+      const raw = atob(String(base64 || ''));
+      const bytes = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i += 1) bytes[i] = raw.charCodeAt(i);
+      const mime = String(mimeType || '').toLowerCase();
+      if (mime.includes('wav')) return new Blob([bytes], { type: 'audio/wav' });
+      if (mime.includes('mpeg') || mime.includes('mp3')) return new Blob([bytes], { type: 'audio/mpeg' });
+      if (mime.includes('ogg') || mime.includes('opus')) return new Blob([bytes], { type: 'audio/ogg' });
+      const rateMatch = /rate=(\d+)/.exec(mime);
+      const rate = rateMatch ? Math.min(96000, Math.max(8000, Number(rateMatch[1]))) : 24000;
+      return new Blob([wavFromPcm(bytes, rate)], { type: 'audio/wav' });
+    }
+
+    async function requestGeminiTts(text, gen) {
+      const spoken = plainSpeechText(text);
+      if (!spoken || !state.key) return null;
+      const body = {
+        contents: [{ role: 'user', parts: [{ text: `Read this text aloud exactly as written, in a clear, natural voice. Do not translate it and do not add or remove words.\n\n${spoken}` }] }],
+        generationConfig: {
+          responseModalities: ['AUDIO'],
+          speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Kore' } } },
+        },
+      };
+      for (const model of TTS_MODELS) {
+        if (gen !== state.speechGen) return null;
+        const attempt = new AbortController();
+        state.ttsController = attempt;
+        const timer = setTimeout(() => attempt.abort(), TTS_TIMEOUT_MS);
+        try {
+          const response = await fetch(`${API_BASE}/models/${model}:generateContent`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': state.key,
+            },
+            body: JSON.stringify(body),
+            signal: attempt.signal,
+            cache: 'no-store',
+          });
+          if (!response.ok) continue;
+          const json = await response.json();
+          const candidate = json && json.candidates && json.candidates[0];
+          const parts = (candidate && candidate.content && candidate.content.parts) || [];
+          for (const part of parts) {
+            const inline = part && (part.inlineData || part.inline_data);
+            if (inline && inline.data) {
+              return { blob: ttsBlobFromPart(inline.mimeType || inline.mime_type, inline.data), model };
+            }
+          }
+        } catch (_) {
+        } finally {
+          clearTimeout(timer);
+          if (state.ttsController === attempt) state.ttsController = null;
+        }
+      }
+      return null;
+    }
+
+    function playBlob(blob, gen) {
+      return new Promise((resolve) => {
+        let url = '';
+        let audio;
+        try {
+          url = URL.createObjectURL(blob);
+          audio = new Audio();
+          audio.preload = 'auto';
+          audio.src = url;
+          audio.volume = 1;
+        } catch (_) {
+          if (url) { try { URL.revokeObjectURL(url); } catch (__) {} }
+          resolve(false);
+          return;
+        }
+        state.ttsAudio = audio;
+        state.ttsUrl = url;
+        let done = false;
+        let watchdog = null;
+        const finish = (ok) => {
+          if (done) return;
+          done = true;
+          clearTimeout(watchdog);
+          if (state.ttsAudio === audio) state.ttsAudio = null;
+          if (state.ttsUrl === url) state.ttsUrl = '';
+          if (state.speechFinish === cancelFn) state.speechFinish = null;
+          audio.onended = null;
+          audio.onerror = null;
+          try { audio.pause(); } catch (_) {}
+          try { URL.revokeObjectURL(url); } catch (_) {}
+          resolve(ok);
+        };
+        const cancelFn = () => finish(true);
+        state.speechFinish = cancelFn;
+        audio.onended = () => finish(true);
+        audio.onerror = () => finish(false);
+        watchdog = setTimeout(() => {
+          if (gen !== state.speechGen) finish(true);
+          else finish(audio.currentTime > 0 || audio.ended);
+        }, Math.min(90000, Math.max(12000, blob.size / 30)));
+        try {
+          const attempt = audio.play();
+          if (attempt && typeof attempt.catch === 'function') attempt.catch(() => finish(false));
+        } catch (_) {
+          finish(false);
+        }
+      });
+    }
+
+    async function speakWithGemini(text, gen) {
+      if (!state.key) return false;
+      const result = await requestGeminiTts(text, gen);
+      if (!result || gen !== state.speechGen) return false;
+      return playBlob(result.blob, gen);
+    }
+
+    async function speakReply(text, langCode) {
+      cancelSpeech();
+      const gen = state.speechGen;
+      if (!state.audioOn) {
+        await wait(300);
+        return;
+      }
+      const spoken = plainSpeechText(text);
+      if (!spoken) return;
+      const bengali = hasBengali(spoken);
+      const voice = pickVoice(langCode, spoken);
+      const preferGemini = bengali || !voice;
+      let played = false;
+      if (preferGemini) {
+        played = await speakWithGemini(spoken, gen);
+        if (!played && gen === state.speechGen) played = await speakWithBrowser(spoken, langCode, gen);
+      } else {
+        played = await speakWithBrowser(spoken, langCode, gen);
+        if (!played && gen === state.speechGen) played = await speakWithGemini(spoken, gen);
+      }
+      if (!played && gen === state.speechGen && state.audioOn) {
+        showToast('Voice reply could not play. Check your device volume, then try again.');
+      }
     }
 
     function toggleSound() {
