@@ -2875,14 +2875,16 @@
         }
         if (buffer) handleLine(buffer);
         try { reader.cancel(); } catch (_) {}
-        if (!gotAudio || cancelled || gen !== state.speechGen) return false;
+        if (!gotAudio || cancelled || gen !== state.speechGen) { window.__streamResult = { gotAudio, cancelled, genMatch: gen === state.speechGen, gen, currentGen: state.speechGen }; return false; }
+        window.__streamResult = { gotAudio, cancelled, genMatch: gen === state.speechGen };
 
         const waitUntil = performance.now() + Math.max(0, (nextTime - ctx.currentTime) * 1000) + 4000;
         while (!cancelled && gen === state.speechGen && ctx.currentTime < nextTime - 0.02 && performance.now() < waitUntil) {
           await wait(40);
         }
         return true;
-      } catch (_) {
+      } catch (e) {
+        window.__streamCatch = String(e);
         return false;
       } finally {
         clearTimeout(timer);
