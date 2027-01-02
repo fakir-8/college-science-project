@@ -1286,6 +1286,8 @@
       interim: '',
       listeningStartedAt: 0,
       audioChunksSinceListen: 0,
+      loudChunksSinceListen: 0,
+      lastAudioRms: 0,
       ws: null,
       wsReady: false,
       wsGen: 0,
@@ -1295,6 +1297,8 @@
       rotateSoon: false,
       setupTimer: null,
       autoTimer: null,
+      autoTimerDelay: 0,
+      autoTimerSetAt: 0,
       rotateTimer: null,
       stream: null,
       audioCtx: null,
@@ -1621,6 +1625,8 @@
       state.interim = '';
       state.listeningStartedAt = 0;
       state.audioChunksSinceListen = 0;
+      state.loudChunksSinceListen = 0;
+      state.lastAudioRms = 0;
       state.detectedLang = '';
       updateLanguageUi();
       updateMessageCount();
@@ -1779,14 +1785,23 @@
       if (state.phase !== 'listening') return false;
       if (!state.audioChunksSinceListen || state.audioChunksSinceListen < 1) return false;
       const elapsed = Date.now() - (state.listeningStartedAt || 0);
-      if (elapsed < 1500 && state.audioChunksSinceListen < 8) return false;
+      if (elapsed < 1200) return false;
+      if (state.loudChunksSinceListen < 3 && elapsed < 2500) return false;
       return true;
     }
 
     function scheduleAutoSend(delay) {
-      clearTimeout(state.autoTimer);
+      if (state.autoTimer) {
+        const remaining = (state.autoTimerSetAt + state.autoTimerDelay) - Date.now();
+        if (remaining > delay) return;
+        clearTimeout(state.autoTimer);
+      }
+      state.autoTimerDelay = delay;
+      state.autoTimerSetAt = Date.now();
       state.autoTimer = setTimeout(() => {
         state.autoTimer = null;
+        state.autoTimerDelay = 0;
+        state.autoTimerSetAt = 0;
         if (state.sendMode !== 'auto' || state.phase !== 'listening') return;
         if (!canAcceptTranscript()) return;
         const text = state.finalBuffer.trim();
@@ -1852,6 +1867,7 @@
       const rms = Math.sqrt(sum / Math.ceil(input.length / 2));
       const target = Math.min(1, rms * 7);
       state.energy = (state.energy || 0) * 0.78 + target * 0.22;
+      state.lastAudioRms = rms;
       els.voiceStage.style.setProperty('--energy', state.energy.toFixed(3));
 
       const downsampled = downsampleBuffer(input, event.inputBuffer.sampleRate || TARGET_RATE, TARGET_RATE);
@@ -1866,6 +1882,7 @@
         state.pcmPending = state.pcmPending.slice(CHUNK_SAMPLES);
         sendPcmChunk(chunk);
         state.audioChunksSinceListen += 1;
+        if ((state.lastAudioRms || 0) > 0.02) state.loudChunksSinceListen += 1;
       }
     }
 
@@ -2102,6 +2119,8 @@
       state.pcmPending = new Float32Array(0);
       state.listeningStartedAt = Date.now();
       state.audioChunksSinceListen = 0;
+      state.loudChunksSinceListen = 0;
+      state.lastAudioRms = 0;
       setPhase('listening');
       showListeningPlaceholder();
       announce('Listening. Speak now.');
@@ -2154,6 +2173,8 @@
       state.pcmPending = new Float32Array(0);
       state.listeningStartedAt = Date.now();
       state.audioChunksSinceListen = 0;
+      state.loudChunksSinceListen = 0;
+      state.lastAudioRms = 0;
       const socketUsable = state.ws && state.ws.readyState === WebSocket.OPEN && state.wsReady;
       if (!socketUsable || state.rotateSoon || state.needReconnect) {
         state.needReconnect = false;
@@ -2207,6 +2228,8 @@
       state.interim = '';
       state.listeningStartedAt = 0;
       state.audioChunksSinceListen = 0;
+      state.loudChunksSinceListen = 0;
+      state.lastAudioRms = 0;
       els.voiceStage.style.setProperty('--energy', '0');
       setPhase('connecting');
       setCaption('idle', 'Connecting to Gemini Live…', { placeholder: true });
@@ -2270,6 +2293,8 @@
       clearTimeout(state.rotateTimer);
       state.setupTimer = null;
       state.autoTimer = null;
+      state.autoTimerDelay = 0;
+      state.autoTimerSetAt = 0;
       state.rotateTimer = null;
 
       state.replySeq += 1;
@@ -2285,6 +2310,8 @@
       state.pcmPending = new Float32Array(0);
       state.listeningStartedAt = 0;
       state.audioChunksSinceListen = 0;
+      state.loudChunksSinceListen = 0;
+      state.lastAudioRms = 0;
       setPhase('idle');
       if (options.error) {
         showError(options.error);
@@ -3030,9 +3057,12 @@
 
       clearTimeout(state.autoTimer);
       state.autoTimer = null;
+      state.autoTimerDelay = 0;
+      state.autoTimerSetAt = 0;
       state.finalBuffer = '';
       state.interim = '';
       state.audioChunksSinceListen = 0;
+      state.loudChunksSinceListen = 0;
       els.composer.value = '';
       autoGrowComposer();
       updateComposer();
@@ -3077,6 +3107,8 @@
 
         if (token !== state.replySeq) return;
         if (state.session) {
+          await new Promise((resolve) => setTimeout(resolve, 700));
+          if (token !== state.replySeq) return;
           resumeListening();
         } else {
           setPhase('idle');
@@ -3101,6 +3133,8 @@
           state.finalBuffer = '';
           state.interim = '';
           state.audioChunksSinceListen = 0;
+          state.loudChunksSinceListen = 0;
+          state.lastAudioRms = 0;
           state.listeningStartedAt = Date.now();
           const socketUsable = state.ws && state.ws.readyState === WebSocket.OPEN && state.wsReady;
           if (socketUsable && !state.rotateSoon && !state.needReconnect) {
