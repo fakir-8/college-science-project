@@ -1778,7 +1778,8 @@
     function canAcceptTranscript() {
       if (state.phase !== 'listening') return false;
       if (!state.audioChunksSinceListen || state.audioChunksSinceListen < 1) return false;
-      if (state.audioChunksSinceListen < 3 && (Date.now() - (state.listeningStartedAt || 0)) < 1000) return false;
+      const elapsed = Date.now() - (state.listeningStartedAt || 0);
+      if (elapsed < 1500 && state.audioChunksSinceListen < 8) return false;
       return true;
     }
 
@@ -2079,13 +2080,13 @@
           state.interim = '';
           state.finalBuffer = joinText(state.finalBuffer, text.trim());
           renderUserCaption();
-          if (state.sendMode === 'auto') scheduleAutoSend(850);
+          if (state.sendMode === 'auto') scheduleAutoSend(2000);
           else appendToDraft(text);
         }
       }
 
       if (turnComplete && state.phase === 'listening' && state.sendMode === 'auto' && state.finalBuffer.trim() && canAcceptTranscript()) {
-        scheduleAutoSend(90);
+        scheduleAutoSend(1200);
       }
     }
 
@@ -2104,7 +2105,7 @@
       setPhase('listening');
       showListeningPlaceholder();
       announce('Listening. Speak now.');
-      if (state.sendMode === 'auto' && state.finalBuffer.trim() && canAcceptTranscript()) scheduleAutoSend(450);
+      if (state.sendMode === 'auto' && state.finalBuffer.trim() && canAcceptTranscript()) scheduleAutoSend(800);
     }
 
     function handleLiveDrop(message) {
