@@ -1245,9 +1245,12 @@
     const WS_BASE = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent';
     const REPLY_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest'];
     const REPLY_TIMEOUT_MS = 12000;
+    const TTS_STREAM_MODEL = 'gemini-3.8-flash-tts';
+    const TTS_BENGALI_VOICE = 'bn-in-podcaster-1';
+    const TTS_BENGALI_STYLE = 'warm, natural, clear and expressive';
     const TTS_MODELS = [
-      { model: 'gemini-3.8-flash-tts', bengaliVoice: 'bn-in-podcaster-1', defaultVoice: 'Charon' },
-      { model: 'gemini-3.8-flash-lite-tts', bengaliVoice: 'bn-in-podcaster-1', defaultVoice: 'Charon' },
+      { model: TTS_STREAM_MODEL, bengaliVoice: TTS_BENGALI_VOICE, defaultVoice: 'Charon' },
+      { model: 'gemini-3.8-flash-lite-tts', bengaliVoice: TTS_BENGALI_VOICE, defaultVoice: 'Charon' },
       { model: 'gemini-3.1-flash-tts-preview', bengaliVoice: 'Puck', defaultVoice: 'Charon' },
       { model: 'gemini-2.5-flash-preview-tts', bengaliVoice: 'Puck', defaultVoice: 'Charon' },
     ];
@@ -1303,6 +1306,8 @@
       ttsAudio: null,
       ttsUrl: '',
       ttsController: null,
+      ttsCtx: null,
+      ttsSources: [],
       unlockAudio: null,
       toastTimer: null,
       settingsStartAfter: false,
@@ -1904,6 +1909,13 @@
         }
         const attempt = state.unlockAudio.play();
         if (attempt && typeof attempt.catch === 'function') attempt.catch(() => {});
+      } catch (_) {}
+      try {
+        const ctx = getSpeechAudioContext();
+        if (ctx && ctx.state === 'suspended') {
+          const resumed = ctx.resume();
+          if (resumed && typeof resumed.catch === 'function') resumed.catch(() => {});
+        }
       } catch (_) {}
       if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance !== 'function') return;
       try {
@@ -2523,6 +2535,12 @@
       }
       const finish = state.speechFinish;
       state.speechFinish = null;
+      const sources = state.ttsSources;
+      state.ttsSources = [];
+      for (const node of sources) {
+        try { node.stop(); } catch (_) {}
+        try { node.disconnect(); } catch (_) {}
+      }
       if (state.ttsAudio) {
         const audio = state.ttsAudio;
         state.ttsAudio = null;
@@ -2682,6 +2700,150 @@
       return new Blob([wavFromPcm(bytes, rate)], { type: 'audio/wav' });
     }
 
+    function getSpeechAudioContext() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!state.ttsCtx || state.ttsCtx.state === 'closed') {
+        try { state.ttsCtx = new Ctx(); } catch (_) { return null; }
+      }
+      return state.ttsCtx;
+    }
+
+    function pcm16FromBase64(base64) {
+      const raw = atob(String(base64 || ''));
+      const usable = raw.length - (raw.length % 2);
+      const view = new DataView(new ArrayBuffer(usable));
+      for (let i = 0; i < usable; i += 1) view.setUint8(i, raw.charCodeAt(i));
+      const samples = new Float32Array(usable / 2);
+      for (let i = 0; i < samples.length; i += 1) {
+        samples[i] = view.getInt16(i * 2, true) / 32768;
+      }
+      return samples;
+    }
+
+    async function streamGeminiTts(text, gen) {
+      const spoken = plainSpeechText(text);
+      if (!spoken || !state.key) return false;
+      const ctx = getSpeechAudioContext();
+      if (!ctx) return false;
+      try { if (ctx.state === 'suspended') await ctx.resume(); } catch (_) {}
+      if (gen !== state.speechGen) return false;
+      if (ctx.state === 'suspended') return false;
+
+      const attempt = new AbortController();
+      state.ttsController = attempt;
+      const timer = setTimeout(() => attempt.abort(), 30000);
+      let cancelled = false;
+      let gotAudio = false;
+      let nextTime = 0;
+      const stopAll = () => {
+        const nodes = state.ttsSources;
+        state.ttsSources = [];
+        for (const node of nodes) {
+          try { node.stop(); } catch (_) {}
+          try { node.disconnect(); } catch (_) {}
+        }
+      };
+      const cancelHandle = () => { cancelled = true; stopAll(); };
+      state.speechFinish = cancelHandle;
+
+      try {
+        const response = await fetch(`${API_BASE}/interactions`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': state.key,
+          },
+          body: JSON.stringify({
+            model: TTS_STREAM_MODEL,
+            input: [{
+              type: 'user_input',
+              content: [{
+                type: 'text',
+                text: spoken,
+                annotations: [{ type: 'speech_metadata', style: TTS_BENGALI_STYLE }],
+              }],
+            }],
+            response_format: { type: 'audio' },
+            generation_config: { speech_config: [{ voice: TTS_BENGALI_VOICE }] },
+            stream: true,
+          }),
+          signal: attempt.signal,
+          cache: 'no-store',
+        });
+        if (!response.ok || !response.body) return false;
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder('utf-8');
+        let buffer = '';
+        const handleLine = (line) => {
+          const trimmed = line.trim();
+          if (!trimmed.startsWith('data:')) return;
+          let event;
+          try { event = JSON.parse(trimmed.slice(5).trim()); } catch (_) { return; }
+          const delta = event && event.delta;
+          if (!delta || !delta.data || delta.type !== 'audio') return;
+          const samples = pcm16FromBase64(delta.data);
+          if (!samples.length || cancelled || gen !== state.speechGen) return;
+          const rate = Math.min(96000, Math.max(8000, Number(delta.sample_rate) || 24000));
+          const channels = Math.max(1, Number(delta.channels) || 1);
+          const frames = Math.floor(samples.length / channels);
+          if (!frames) return;
+          let mono = samples;
+          if (channels > 1) {
+            mono = new Float32Array(frames);
+            for (let f = 0; f < frames; f += 1) {
+              let sum = 0;
+              for (let c = 0; c < channels; c += 1) sum += samples[f * channels + c];
+              mono[f] = sum / channels;
+            }
+          }
+          const audioBuffer = ctx.createBuffer(1, frames, rate);
+          audioBuffer.copyToChannel(mono, 0);
+          const source = ctx.createBufferSource();
+          source.buffer = audioBuffer;
+          source.connect(ctx.destination);
+          if (!gotAudio) {
+            gotAudio = true;
+            nextTime = ctx.currentTime + 0.06;
+          }
+          const startAt = Math.max(nextTime, ctx.currentTime + 0.02);
+          source.start(startAt);
+          nextTime = startAt + frames / rate;
+          state.ttsSources.push(source);
+          source.onended = () => {
+            state.ttsSources = state.ttsSources.filter((node) => node !== source);
+          };
+        };
+
+        while (!cancelled) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          let index;
+          while ((index = buffer.indexOf('\n')) >= 0) {
+            handleLine(buffer.slice(0, index));
+            buffer = buffer.slice(index + 1);
+          }
+        }
+        if (buffer) handleLine(buffer);
+        try { reader.cancel(); } catch (_) {}
+        if (!gotAudio || cancelled || gen !== state.speechGen) return false;
+
+        const waitUntil = performance.now() + Math.max(0, (nextTime - ctx.currentTime) * 1000) + 4000;
+        while (!cancelled && gen === state.speechGen && ctx.currentTime < nextTime - 0.02 && performance.now() < waitUntil) {
+          await wait(40);
+        }
+        return true;
+      } catch (_) {
+        return false;
+      } finally {
+        clearTimeout(timer);
+        if (state.ttsController === attempt) state.ttsController = null;
+        if (state.speechFinish === cancelHandle) state.speechFinish = null;
+      }
+    }
+
     async function requestGeminiTts(text, gen) {
       const spoken = plainSpeechText(text);
       if (!spoken || !state.key) return null;
@@ -2804,7 +2966,8 @@
       const preferGemini = bengali || !voice;
       let played = false;
       if (preferGemini) {
-        played = await speakWithGemini(spoken, gen);
+        if (bengali) played = await streamGeminiTts(spoken, gen);
+        if (!played && gen === state.speechGen) played = await speakWithGemini(spoken, gen);
         if (!played && gen === state.speechGen) played = await speakWithBrowser(spoken, langCode, gen);
       } else {
         played = await speakWithBrowser(spoken, langCode, gen);
