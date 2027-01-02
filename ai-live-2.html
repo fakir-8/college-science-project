@@ -1901,6 +1901,15 @@
       try { ws.close(1000, 'client'); } catch (_) {}
     }
 
+    const socketDecoder = new TextDecoder('utf-8');
+    function decodeSocketData(data) {
+      if (typeof data === 'string') return data;
+      if (data instanceof ArrayBuffer) return socketDecoder.decode(data);
+      if (ArrayBuffer.isView(data)) return socketDecoder.decode(data);
+      if (data && typeof data.text === 'function') return data.text();
+      return '';
+    }
+
     function connectLive() {
       if (!state.session) return;
       detachSocket();
@@ -1942,10 +1951,11 @@
         if (generation !== state.wsGen) return;
         let raw;
         try {
-          raw = typeof event.data === 'string' ? event.data : await event.data.text();
+          raw = await decodeSocketData(event.data);
         } catch (_) {
           return;
         }
+        if (typeof raw !== 'string' || !raw) return;
         if (generation !== state.wsGen) return;
         let message;
         try { message = JSON.parse(raw); } catch (_) { return; }
@@ -1966,6 +1976,14 @@
 
     function handleLiveMessage(message) {
       if (!message || typeof message !== 'object') return;
+
+      if (message.error) {
+        const detail = typeof message.error.message === 'string' ? message.error.message : '';
+        handleLiveDrop(detail
+          ? `Gemini Live rejected the session: ${detail}`
+          : 'Gemini Live rejected the session. Open Settings and check your API key.');
+        return;
+      }
 
       if (message.setupComplete || message.setup_complete) {
         onLiveReady();
