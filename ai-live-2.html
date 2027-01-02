@@ -1245,8 +1245,13 @@
     const WS_BASE = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent';
     const REPLY_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest'];
     const REPLY_TIMEOUT_MS = 12000;
-    const TTS_MODELS = ['gemini-3.8-flash-lite-tts', 'gemini-3.1-flash-tts-preview', 'gemini-2.5-flash-preview-tts'];
-    const TTS_TIMEOUT_MS = 12000;
+    const TTS_MODELS = [
+      { model: 'gemini-3.8-flash-tts', bengaliVoice: 'bn-in-podcaster-1', defaultVoice: 'Charon' },
+      { model: 'gemini-3.8-flash-lite-tts', bengaliVoice: 'bn-in-podcaster-1', defaultVoice: 'Charon' },
+      { model: 'gemini-3.1-flash-tts-preview', bengaliVoice: 'Puck', defaultVoice: 'Charon' },
+      { model: 'gemini-2.5-flash-preview-tts', bengaliVoice: 'Puck', defaultVoice: 'Charon' },
+    ];
+    const TTS_TIMEOUT_MS = 15000;
     const TARGET_RATE = 16000;
     const CHUNK_SAMPLES = 1600; // 100 ms at 16 kHz
     const SESSION_ROTATE_MS = 8.5 * 60 * 1000;
@@ -1258,6 +1263,7 @@
       'If the latest message is in English, write the whole reply in English only.',
       'Mix Bengali and English only when the latest message itself mixes them in the same sentence.',
       'Never transliterate the reply into another script unless the user asks.',
+      'Start the reply directly with the answer. Never add an English sentence, translation, or note before or after a reply in another language.',
       'Never invent facts, names, numbers, or personal details. If you are unsure, say so briefly.',
       'Keep replies short and easy to speak aloud: one to three sentences, plain text only.',
       'Do not use markdown, bullet lists, headings, or emoji unless the user asks.',
@@ -2679,20 +2685,27 @@
     async function requestGeminiTts(text, gen) {
       const spoken = plainSpeechText(text);
       if (!spoken || !state.key) return null;
-      const body = {
-        contents: [{ role: 'user', parts: [{ text: `Read this text aloud exactly as written, in a clear, natural voice. Do not translate it and do not add or remove words.\n\n${spoken}` }] }],
-        generationConfig: {
-          responseModalities: ['AUDIO'],
-          speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Kore' } } },
-        },
-      };
-      for (const model of TTS_MODELS) {
+      const bengali = hasBengali(spoken);
+      for (const target of TTS_MODELS) {
         if (gen !== state.speechGen) return null;
         const attempt = new AbortController();
         state.ttsController = attempt;
         const timer = setTimeout(() => attempt.abort(), TTS_TIMEOUT_MS);
         try {
-          const response = await fetch(`${API_BASE}/models/${model}:generateContent`, {
+          // Send only the reply text. An instruction before it makes the model speak English first.
+          const body = {
+            contents: [{ role: 'user', parts: [{ text: spoken }] }],
+            generationConfig: {
+              responseModalities: ['AUDIO'],
+              speechConfig: {
+                languageCode: bengali ? 'bn-IN' : 'en-US',
+                voiceConfig: {
+                  prebuiltVoiceConfig: { voiceName: bengali ? target.bengaliVoice : target.defaultVoice },
+                },
+              },
+            },
+          };
+          const response = await fetch(`${API_BASE}/models/${target.model}:generateContent`, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
@@ -2709,7 +2722,7 @@
           for (const part of parts) {
             const inline = part && (part.inlineData || part.inline_data);
             if (inline && inline.data) {
-              return { blob: ttsBlobFromPart(inline.mimeType || inline.mime_type, inline.data), model };
+              return { blob: ttsBlobFromPart(inline.mimeType || inline.mime_type, inline.data), model: target.model };
             }
           }
         } catch (_) {
