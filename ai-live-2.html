@@ -1284,6 +1284,8 @@
       history: [],
       finalBuffer: '',
       interim: '',
+      listeningStartedAt: 0,
+      audioChunksSinceListen: 0,
       ws: null,
       wsReady: false,
       wsGen: 0,
@@ -1617,6 +1619,8 @@
       state.history = [];
       state.finalBuffer = '';
       state.interim = '';
+      state.listeningStartedAt = 0;
+      state.audioChunksSinceListen = 0;
       state.detectedLang = '';
       updateLanguageUi();
       updateMessageCount();
@@ -1771,11 +1775,19 @@
       announce(mode === 'auto' ? 'Auto send is on.' : 'Manual send is on.');
     }
 
+    function canAcceptTranscript() {
+      if (state.phase !== 'listening') return false;
+      if (!state.audioChunksSinceListen || state.audioChunksSinceListen < 1) return false;
+      if (state.audioChunksSinceListen < 3 && (Date.now() - (state.listeningStartedAt || 0)) < 1000) return false;
+      return true;
+    }
+
     function scheduleAutoSend(delay) {
       clearTimeout(state.autoTimer);
       state.autoTimer = setTimeout(() => {
         state.autoTimer = null;
         if (state.sendMode !== 'auto' || state.phase !== 'listening') return;
+        if (!canAcceptTranscript()) return;
         const text = state.finalBuffer.trim();
         if (!text) return;
         sendMessage(text, 'voice');
@@ -1852,6 +1864,7 @@
         const chunk = state.pcmPending.subarray(0, CHUNK_SAMPLES);
         state.pcmPending = state.pcmPending.slice(CHUNK_SAMPLES);
         sendPcmChunk(chunk);
+        state.audioChunksSinceListen += 1;
       }
     }
 
@@ -2050,12 +2063,12 @@
       const final = content.inputTranscription || content.input_transcription;
       const turnComplete = content.turnComplete || content.turn_complete;
 
-      if (interim && state.phase === 'listening') {
+      if (interim && state.phase === 'listening' && canAcceptTranscript()) {
         state.interim = typeof interim.text === 'string' ? interim.text : '';
         renderUserCaption();
       }
 
-      if (final && state.phase === 'listening') {
+      if (final && state.phase === 'listening' && canAcceptTranscript()) {
         const text = typeof final.text === 'string' ? final.text : '';
         const languageCode = final.languageCode || final.language_code || '';
         if (languageCode) {
@@ -2071,7 +2084,7 @@
         }
       }
 
-      if (turnComplete && state.phase === 'listening' && state.sendMode === 'auto' && state.finalBuffer.trim()) {
+      if (turnComplete && state.phase === 'listening' && state.sendMode === 'auto' && state.finalBuffer.trim() && canAcceptTranscript()) {
         scheduleAutoSend(90);
       }
     }
@@ -2086,10 +2099,12 @@
       state.needReconnect = false;
       ensureCapture();
       state.pcmPending = new Float32Array(0);
+      state.listeningStartedAt = Date.now();
+      state.audioChunksSinceListen = 0;
       setPhase('listening');
       showListeningPlaceholder();
       announce('Listening. Speak now.');
-      if (state.sendMode === 'auto' && state.finalBuffer.trim()) scheduleAutoSend(450);
+      if (state.sendMode === 'auto' && state.finalBuffer.trim() && canAcceptTranscript()) scheduleAutoSend(450);
     }
 
     function handleLiveDrop(message) {
@@ -2136,6 +2151,8 @@
       state.finalBuffer = '';
       state.interim = '';
       state.pcmPending = new Float32Array(0);
+      state.listeningStartedAt = Date.now();
+      state.audioChunksSinceListen = 0;
       const socketUsable = state.ws && state.ws.readyState === WebSocket.OPEN && state.wsReady;
       if (!socketUsable || state.rotateSoon || state.needReconnect) {
         state.needReconnect = false;
@@ -2187,6 +2204,8 @@
       state.energy = 0;
       state.finalBuffer = '';
       state.interim = '';
+      state.listeningStartedAt = 0;
+      state.audioChunksSinceListen = 0;
       els.voiceStage.style.setProperty('--energy', '0');
       setPhase('connecting');
       setCaption('idle', 'Connecting to Gemini Live…', { placeholder: true });
@@ -2263,6 +2282,8 @@
       state.finalBuffer = '';
       state.interim = '';
       state.pcmPending = new Float32Array(0);
+      state.listeningStartedAt = 0;
+      state.audioChunksSinceListen = 0;
       setPhase('idle');
       if (options.error) {
         showError(options.error);
@@ -3010,6 +3031,7 @@
       state.autoTimer = null;
       state.finalBuffer = '';
       state.interim = '';
+      state.audioChunksSinceListen = 0;
       els.composer.value = '';
       autoGrowComposer();
       updateComposer();
@@ -3077,6 +3099,8 @@
         if (state.session) {
           state.finalBuffer = '';
           state.interim = '';
+          state.audioChunksSinceListen = 0;
+          state.listeningStartedAt = Date.now();
           const socketUsable = state.ws && state.ws.readyState === WebSocket.OPEN && state.wsReady;
           if (socketUsable && !state.rotateSoon && !state.needReconnect) {
             setPhase('listening');
