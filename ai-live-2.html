@@ -1786,7 +1786,7 @@
       if (!state.audioChunksSinceListen || state.audioChunksSinceListen < 1) return false;
       const elapsed = Date.now() - (state.listeningStartedAt || 0);
       if (elapsed < 1200) return false;
-      if (state.loudChunksSinceListen < 3 && elapsed < 2500) return false;
+      if (state.loudChunksSinceListen < 5 && elapsed < 3000) return false;
       return true;
     }
 
@@ -1882,7 +1882,7 @@
         state.pcmPending = state.pcmPending.slice(CHUNK_SAMPLES);
         sendPcmChunk(chunk);
         state.audioChunksSinceListen += 1;
-        if ((state.lastAudioRms || 0) > 0.02) state.loudChunksSinceListen += 1;
+        if ((state.lastAudioRms || 0) > 0.03) state.loudChunksSinceListen += 1;
       }
     }
 
@@ -3063,6 +3063,12 @@
       state.interim = '';
       state.audioChunksSinceListen = 0;
       state.loudChunksSinceListen = 0;
+      // Drop the live connection so any in-flight audio/transcription from
+      // this turn cannot leak into the next listening turn (ghost send).
+      if (state.session) {
+        state.needReconnect = true;
+        detachSocket();
+      }
       els.composer.value = '';
       autoGrowComposer();
       updateComposer();
